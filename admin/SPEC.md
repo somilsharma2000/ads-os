@@ -17,3 +17,8 @@
 Lead aayi → scorer score+reason → register → report generator → dashboard.
 Spend entry/API → budget guard alert → dashboard. Change propose → approval queue
 → owner haan → execute (Phase 2) → verify → log.
+
+## v2 static app (30 Dec 2026)
+- `admin/index.html` ab full working static app hai: budget guard, lead scoring, report, approval queue, competitor watch, negative gate, kill check.
+- Data browser localStorage mein, khaali shuru, sample button labeled demo.
+- Rules Python tools se match: cap alert 70/90/STOP, score 0-100, kill 3x CPL + 30 click sample.
