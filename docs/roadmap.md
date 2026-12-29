@@ -10,3 +10,9 @@ virtual number, Meta test ₹300–500/day (ad spend tool cost se alag).
 ## Phase 3 — scale/agency
 GBP API (approval ke baad), offline conversion upload (consent ke saath),
 client portal, multi-client mode, SEO/GEO/AEO system.
+
+## Learning & proof track (from Performance Marketing Roadmap doc, reviewed 30 Dec 2026)
+- Free certifications: Google Skillshop (Search first, then GA4), Meta Blueprint free courses.
+- Demo strategy format: brand/goal, audience, platforms, budget split, creative, tracking, monitoring, expected CPC/CPA/ROAS with reasons.
+- Portfolio: case studies from real client work (goal, plan, result), certificates, contact.
+- Note: OS already covers metrics/Google/Meta/tracking/CRO/creative/practice steps deeper with real competitor data; this track adds proof for future clients.
