@@ -3,7 +3,13 @@
 - Ye framework kisi bhi local service client par chalega — spa, dentist, salon, gym, clinic, repair, hotel.
 - Base hamara Ads OS hai. Har client ke liye sirf niche pack, price, area aur keyword badlega.
 - Rule ek hai: **paisa sabse last, pehle research, gate aur tracking.**
-- Jhootha number, fake review, fake discount — kabhi nahi. Jo pakka nahi, wo NOT VERIFIED likha jayega.
+- Jhootha number, fake review, fake discount — kabhi nahi. Jo pakka nahi, wo NOT VERIFIED / MISSING likha jayega. Number ya to measured hoga, client ka diya hoga, ya MISSING — beech wala andaza number nahi banega.
+
+## Do Hard Gates — ye kabhi skip nahi honge
+
+- **Gate 1: Tracking nahi, to ad nahi.** Call tracking, WhatsApp click, form aur website event — jo channel chalega uska tracking pehle test lead se verify hoga. Bina tracking ka kharch na sudhrega, na sach report banegi.
+- **Gate 2: Offer nahi, to ad nahi.** Service, price, validity, capacity aur booking ka raasta likha hua aur client se approved hoga. Ad offer ko bada karta hai, offer invent nahi karta.
+- Saath wale gate: landing page nahi to traffic campaign nahi (call-only search alag se socha jayega); lead uthane wala named owner nahi to lead campaign nahi; budget cap approved nahi to launch nahi; spa/wellness creative upload se pehle policy check.
 
 ## 1. Domain Deconstruction — pehle poora map
 
@@ -164,6 +170,66 @@
 - GBP review automation ke liye verified profile aur Google approval chahiye.
 - Area ka asal CPC aur booking rate live test se hi pakka hoga.
 - Koi guarantee nahi ki kitni lead aayegi. Guarantee sirf itni hai: har paisa naapa jayega, galti jaldi pakdi jayegi.
+
+## 19. Stage-wise Benchmark aur Gate — har stage ka pass rule
+
+- Har stage ke liye teen cheez likho: kya hoga, benchmark kya hai, gate pass hue bina agla paisa nahi lagega.
+- **Business research:** service, price, margin, capacity (room/chair/slot), peak time, area, purane lead source, revenue baseline. Gate: capacity pata ho — ad utna hi beche jitna business de sakta hai.
+- **Competitor research:** area ke competitor, offer, price, rating, review ki baat, listing. Gate: ek saaf gap jo client apna sake — price, speed, speciality, location ya proof.
+- **Competitor ads research:** Meta Ad Library aur Google Ads Transparency Center se 10 asal competitor ad save karo, har ek ke saath ek line — ye kyun chal raha hoga. Jo ad lambe samay se live hai, wo aksar kaam kar raha hota hai. Gate: creative angle saboot se chuno, pasand se nahi.
+- **Offer design:** ek campaign, ek primary offer. Gate: client ki likhi hui haan.
+- **Tracking:** test lead poora raasta tay karke CRM mein sahi source ke saath dikhe. Gate: verified test conversion.
+- **Landing page:** ad aur page ki baat ek jaisi, price saaf, asal review hi proof, call/WhatsApp/form, phone par fast. Gate: form CRM mein jaaye aur event fire ho.
+- **Campaign build:** kill/scale rule aur daily cap launch se pehle likhe hon. Gate: bina rule ke launch nahi.
+- **Lead capture:** har lead source, campaign aur time ke saath register mein. Gate: har shift ka named response owner.
+- **CRM:** koi lead bina owner ya bina next action ke nahi. Gate: paisa ka hisaab rupee tak mile.
+- **Automation:** har automation ka consent basis likha ho aur owner ko dikhne wala ON/OFF switch ho.
+- **Content:** hafte ka plan time par nikle; content enquiry aur save/share se naapo, sirf reach se nahi.
+- **SEO/GEO/listings:** GBP poora sahi, naam-pata-phone har jagah ek jaisa (NAP consistency), AI answer mein cite ho sake aisi saaf entity jaankari. Gate: galat phone/timing wali listing pehle theek, phir ad wahan bhejo.
+- **Newsletter/event:** sirf permission wale purane customer, har send ke saath naapne layak offer, festival/season campaign ek mahina pehle plan. Kharidi hui list kabhi nahi.
+- **Analytics:** dashboard ke number ad platform aur CRM se milao; farak chhupao mat, wajah likho. Gate: jiska revenue raasta track nahi, use scale mat karo — roko ya theek karo.
+- **Improvement:** har change ke saath hypothesis (kyun kar rahe hain) aur result likho. Sabse kamzor funnel step pehle theek karo: ad → page → response → booking → show → repeat.
+
+## 20. Speed-to-Lead — jawab ki raftaar hi paisa hai
+
+- Working hours mein human first response ka target: 5 minute se kam.
+- Hafte mein median first-response time naapo. 1 ghante se purani bina-jawab lead red flag.
+- Instant auto-reply sirf official WhatsApp API se. Auto-reply jawab nahi hai — asal baat human karega.
+- Har shift mein ek named owner. Owner nahi, to lead campaign launch nahi.
+
+## 21. CRM Pipeline — lead ka poora raasta
+
+- Stage fix rakho: New → Contacted → Booked → Visited → Paid → Repeat.
+- Assignment ka simple rule pehle (round-robin); volume badhe tabhi smart assignment socho.
+- No-show alag se gino — booking hua par customer aaya nahi, ye alag problem hai.
+- Paisa ke field: advance, paid, pending. Hafte mein hisaab milao, farak ho to wajah likho.
+- Staff ko sirf apni lead dikhe, owner ko sab. Customer ka number sabke paas ghumna band karo.
+
+## 22. Automation ke niyam
+
+- Review ask, appointment reminder, purane customer ko reactivation, adhoori enquiry ka follow-up — sab permission ke saath.
+- Sirf official WhatsApp API template. Unofficial QR-linked automation mana hai.
+- Opt-out turant maano. Template approved hai ya nahi, iska record rakho.
+- Har automation ka ON/OFF switch owner ko dikhe. Band karna ho to ek jagah se band ho.
+
+## 23. Agent Team — role alag, checker hamesha alag
+
+- **Researcher:** business, competitor aur competitor ads ka evidence pack.
+- **Ads lead:** offer sheet, campaign structure, kill/scale log.
+- **Creative:** hook, angle, ad format, content script.
+- **Tracking/CRM engineer:** verified event, CRM pipeline, automation.
+- **Content/social:** hafte ka plan, post, listing, newsletter.
+- **Analytics:** dashboard aur hafte ki saaf bhasha wali report.
+- **Checker / Devil's Advocate:** har gate par alag jaanch. Builder apni cheez khud pass nahi karega.
+- Ek aadmi/agent kai role le sakta hai, lekin checker us stage ke builder se alag rahega.
+
+## 24. Client-Type Variations — stage wahi, zor alag
+
+- **Spa/wellness:** policy-safe creative sabse zaroori, WhatsApp booking, capacity = room × ghante, repeat-visit offer, review engine. Jo service nahi hai ya timing sach nahi hai, wo kabhi mat likho.
+- **Hotel/dhaba/restaurant:** Google Search aur Maps intent pehle, listing platform, asal photo aur asal price, weekend/event push.
+- **Gym:** January aur season peak, trial offer, lead-se-trial show rate hi asal number, member retention automation.
+- **Real estate:** bada ticket, lamba cycle, lead quality volume se upar, agent-wise assignment, site-visit tracking.
+- **Dental/clinic:** bharosa aur proof pehle, appointment reminder aur recall, flat-fee package, patient data sirf staff login ke peeche.
 
 ## Quick Start — naye client ke liye
 
