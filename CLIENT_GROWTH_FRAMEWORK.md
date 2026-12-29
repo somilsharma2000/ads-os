@@ -231,6 +231,298 @@
 - **Real estate:** bada ticket, lamba cycle, lead quality volume se upar, agent-wise assignment, site-visit tracking.
 - **Dental/clinic:** bharosa aur proof pehle, appointment reminder aur recall, flat-fee package, patient data sirf staff login ke peeche.
 
+
+## 25. PDF Deep Benchmark Extraction — stage-wise table (naam nahi, number)
+
+- Source PDF: `CLIENT_GROWTH_FRAMEWORK.pdf` 6 page, Version 1, 2026-12-30. Har row mein: benchmark/threshold, gate, kaise naapenge, source label.
+- Source label matlab: **PDF claim** = PDF mein likha, hamne live verify nahi kiya. **Our verified** = hamara audit/census data. **MISSING** = number hai hi nahi, invent nahi hoga. **CONFLICT** = PDF aur hamara data/faisla alag, dono likhe hain.
+- Kul extracted benchmark/gate/threshold rows: **61** (B01-B61). Appendix A mein wahi master table hai.
+
+### Hard Gate 1
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B01 | Tracking firing+verified BEFORE first rupee: Pixel/CAPI, GA4 events, call tracking, WhatsApp-click tracking | No tracking = no ads (never waived) | Test lead end-to-end seen in Meta Events Manager + GA4 + CRM with correct source | PDF claim; our rule same, call 30s+ primary |
+
+### Hard Gate 2
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B02 | Exact offer+price+validity+booking path written + client-approved before campaign build | No offer = no ads (never waived) | Written offer sheet signed/approved | PDF claim; our rule same |
+
+### Supporting gate
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B03 | No landing page -> no traffic campaign | Traffic blocked; call-only search alag decision (our deviation, labelled) | Page live check | PDF claim; CONFLICT: hum call-only raasta khula rakhte hain |
+| B04 | No lead-response owner -> no lead campaign | Launch blocked | Named owner per shift roster | PDF claim; adopted |
+| B05 | No client-approved budget cap -> no launch | Launch blocked | Cap written: spa case Rs5,000/day cap, start ~Rs1,300/day | PDF claim + our verified money rule |
+| B06 | Spa/wellness creative Meta policy check before upload | Upload blocked till pass | Policy checklist pass/fail log | PDF claim; adopted |
+
+### S1 Business research
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B07 | Every fact sourced from client or live listing; unknowns = MISSING | Capacity known before ads | Fact sheet: services, prices, margins, capacity rooms/chairs/tables/slots, peak hours, area, lead sources, monthly revenue baseline | PDF claim |
+| B08 | Ads must never sell more than business can serve (capacity ceiling) | Capacity gate pass | Capacity = rooms x hours (spa); compare lead volume vs slots | PDF claim; our data: 8 rooms/8 therapists supplied, capacity effectively not limit per user - CONFLICT label dono |
+
+### S2 Competitor research
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B09 | Minimum 5 named competitors with evidence links | Research incomplete till 5 | Evidence links list | PDF claim; CONFLICT: hamara census 204 listings, median rating 4.3, reviews 98 - zyada mazboot |
+| B10 | Official Places data, not scraped phone harvesting | Scraping route banned | Source column per competitor | PDF claim; adopted |
+| B11 | One clear gap client can own: price/speed/speciality/location/proof | Gap named before offer | Gap statement with evidence | PDF claim |
+
+### S3 Competitor ads
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B12 | 10 real competitor ads saved (Meta Ad Library + Google Transparency Center) | Creative angles evidence-based, not taste | Ad library save folder + links | PDF claim; our status: direct Ad Library check NOT VERIFIED (account link pending) |
+| B13 | Each saved ad: one-line 'why this works'; longevity = likely working | Angle chosen vs evidence | Hook/format/offer/days-live column | PDF claim; longevity is inference, not proof - labelled |
+
+### S4 Offer design
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B14 | One primary offer per campaign: service+price anchor+validity+capacity limit+booking path | Client approves in writing (Hard Gate 2) | Offer sheet | PDF claim |
+| B15 | Offer fits margin + capacity from S1; scarcity/urgency only if true | Fake scarcity banned | Margin math: saving/customer; spa assumption Rs300, basket Rs1,883, margin 40%, allowable CPA ~Rs753 - ALL ASSUMPTION | PDF claim + our assumption labelled |
+
+### S5 Tracking
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B16 | Meta Pixel+CAPI, GA4+GTM events, UTM convention, call tracking number, WhatsApp click event, CRM source field every lead | Verified test conversion (Hard Gate 1) | Test lead fired, seen Meta+GA4+CRM correct source | PDF claim |
+| B17 | Primary conversion definition (our addition): connected call 30s+; directions/engagement secondary only | Local actions ko lead ginna banned | Call duration report; purana audit: 61 tracked calls vs 2,334 directions | Our verified audit data |
+
+### S6 Landing page
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B18 | One page per offer; headline matches ad; price; real reviews only proof; form+WhatsApp+call | Page live + form into CRM + events fire | Message-match check, test form submission | PDF claim |
+| B19 | Load fast on mid-range phone; phone-first; one primary action per screen | Speed pass (PDF number nahi deta = MISSING threshold) | PageSpeed test; exact seconds threshold MISSING in PDF | PDF claim, threshold MISSING |
+
+### S7 Campaign build
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B20 | Meta: Leads objective WhatsApp/form, prospecting vs retargeting split, CBO, creative matrix hook x angle x format | Structure written pre-launch | Campaign structure sheet | PDF claim; CONFLICT: hum Google Search first, Meta baad mein chhota test Rs300-500/day |
+| B21 | Google: Search first, intent ladder, match-type gates; Performance Max only with guardrails + conversion volume | PMax blocked till volume+tracking | Exact/Phrase first, Broad later controlled; negatives day one | PDF claim + our rule |
+| B22 | Kill/graduate/scale rules + fatigue watch + budget split written BEFORE launch (marketingskills decision system) | No rules = no launch | Kill: 2-3x target CPL, 0 qualified lead + minimum sample; Scale +10-20% one change | PDF claim + our numeric rules |
+
+### S8 Speed-to-lead
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B23 | Every lead in CRM with source+campaign+timestamp; instant WhatsApp auto-reply official API only | No owner = no launch | CRM timestamp audit | PDF claim |
+| B24 | Human first response under 5 minutes in working hours | Named human per shift | Median first-response measured weekly | PDF claim; our benchmark MISSING (measure first 30 days) |
+| B25 | Lead older than 1 hour without contact = red flag | Red list daily clear | Ageing report >60 min | PDF claim |
+
+### S9 CRM
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B26 | Pipeline 6 stages: New>Contacted>Booked>Visited>Paid>Repeat | Zero leads without owner or next action | Stage count + owner/next-action audit | PDF claim |
+| B27 | Assignment round-robin first; solver only when volume justifies | No over-engineering | Assignment rule written | PDF claim |
+| B28 | No-show tracked; money advance/paid/pending reconciled to the rupee | Staff own leads only, owner sees all | Weekly money reconciliation, farak ki wajah likhi | PDF claim |
+
+### S10 Automation
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B29 | Review ask honest, no gating/filtering unhappy; reminders, reactivation, abandoned-enquiry follow-up | Owner-visible ON/OFF switch every automation | Automation register | PDF claim; adopted |
+| B30 | Official WhatsApp API templates only; no QR unofficial; opt-out honoured instantly; template approval tracked; consent basis recorded | No consent = no message | Consent field + template status + opt-out log | PDF claim; unofficial = ban risk (our research) |
+
+### S11 Content
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B31 | Weekly plan published on schedule; judged on enquiries + saves/shares, not vanity reach | No fake review/stock-as-own; AI disclosed where required | Weekly content calendar + enquiry attribution | PDF claim; owner: user side |
+
+### S12 SEO/GEO/listings
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B32 | GBP 100% complete: category, hours, services, photos, Q&A; NAP name/address/phone identical everywhere | Wrong phone/hours = fix before ads point there | GBP completeness % + NAP audit table | PDF claim; owner: user side |
+| B33 | Local SEO service+area pages; GEO entity facts AI can cite; listings per vertical, quote-only where no publish API | Listing truth gate | Listing checklist | PDF claim; SEO baad mein (user decision) |
+
+### S13 Newsletter/event
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B34 | Monthly newsletter to consented past customers only; seasonal/event planned 1 month ahead; every send trackable offer | No purchased lists, ever | Consent list size + offer code/UTM per send | PDF claim; Phase 1 bojh nahi (our decision) |
+
+### S14 Analytics
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B35 | One dashboard: spend, leads, CPL, bookings, show rate, revenue, ROAS by channel+campaign; weekly one-page plain report | No tracked revenue path = pause/fix, not scale | Dashboard vs platform vs CRM reconciliation; discrepancies explained not hidden | PDF claim |
+| B36 | Outcome targets CPL/ROAS: MISSING until first tracked data; no invented target | Target invent karna banned | Spa purana: Rs1,000/call overall, best Rs226/call, CTR 9.01%, CPC Rs14.97 (audit); Jaipur CPC band Rs10-60 median ~Rs24.5 secondary NOT VERIFIED | PDF claim + our verified audit |
+
+### S15 Improvement
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B37 | Weekly kill losers, graduate winners, refresh fatigued creative; fix weakest funnel step first: ad>page>response>booking>show>repeat | Scale only tracked profit, in steps, watch CPL as budget rises | Weekly change log | PDF claim |
+| B38 | Monthly offer+budget review with client; every change logged reason+result; no change without hypothesis | Hypothesis-less change banned | Hypothesis log: change, wajah, expected, actual | PDF claim |
+
+### Team
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B39 | 7 roles: Researcher S1-3, Ads lead S4/7/15, Creative S7/11, Tracking/CRM S5/6/8/9/10, Content S11-13, Analytics S14, Checker every gate | Checker always separate from builder of that stage | Role-output table; ek agent kai role, checker alag | PDF claim |
+
+### Repo claim
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B40 | coreyhaines31/marketingskills 69,418 stars, MIT, 43/45 KEEP - ads decision, creative, CRO, tracking, Stages 4/7/15 | Method engine candidate | Star/KEEP PDF claim - NOT independently verified by us | PDF claim UNVERIFIED |
+| B41 | google/skills 27,940 stars, Apache-2.0, official, 36/45 KEEP account-gated - Ads API diagnostics, not campaign builder | Needs client account + developer token | NOT TESTED live | PDF claim UNVERIFIED |
+| B42 | google/or-tools 16,880 stars, Apache-2.0, 34/45 KEEP-LATER - lead assignment/scheduling when volume outgrows rules | Later only | Volume trigger MISSING number | PDF claim UNVERIFIED |
+| B43 | Kappaemme-git/codex-first-customer-finder-skill 1,506 stars, MIT, 43/45 KEEP - evidence-scored prospecting, never sends outreach | Outreach auto-send banned | Prospect score audit | PDF claim UNVERIFIED |
+| B44 | Dropped: OpenGTM AGPL licence trap; Google-Maps-Scrapper Maps ToS + spam risk, official Places instead | Reject | Licence/ToS check | PDF claim |
+| B45 | OpenOutreach conditional only: cold-email deliverability risk, paid credits, founder approval gate | Approval bina nahi | Risk note | PDF claim |
+| B46 | Learning path performance-marketing-roadmap: metrics>Google>Meta>tracking>CRO>creative | Team joining path | Certification track added in roadmap | PDF claim; doc reviewed by us |
+
+### Variation spa
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B47 | Policy-safe creative critical; WhatsApp booking; capacity rooms x hours; repeat offers; review engine; never claim 24x7/services not offered | Truth gate | Creative policy check | PDF claim; CONFLICT: client claims 24x7 supplied - verify before claim |
+
+### Variation hotel
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B48 | Google Search+Maps intent first; listings; real photos/prices; weekend/event pushes | Truth gate | Listing audit | PDF claim |
+
+### Variation gym
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B49 | Jan/season peaks; trial offer; lead-to-trial show rate key metric; retention automation | Show rate measured | Trial show % | PDF claim |
+
+### Variation real estate
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B50 | High ticket long cycle; quality over volume; agent assignment own-lead visibility; site-visit tracking; portals quote-only no API | Visibility gate | Site-visit stage | PDF claim |
+
+### Variation dental
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B51 | Trust/proof first; reminders+recall; flat-fee packages; never claim clinical verification; patient data staff login only | Data gate | Access audit | PDF claim |
+
+### Worked spa
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B52 | Budget Rs5,000/day approx Rs1,50,000/month; structure not promise; MISSING from client before launch | Cap approved | Rs5,000x30=Rs1,50,000 math | PDF worked example; our cap same, start Rs1,300/day |
+| B53 | Research: services/prices/capacity MISSING in PDF; 5+ Jaipur competitors; 10 competitor ads Meta Library | Evidence pack | Our actual: 204 census, prices Rs999-3,500 supplied, Mansarovar 53 | PDF MISSING vs our verified - dono label |
+| B54 | Offer price+validity MISSING, client approval; tracking verified test lead; landing form into CRM | Hard gates | Test lead log | PDF worked example |
+| B55 | Meta Leads WhatsApp prospecting+retargeting + Google Search 'spa near me'; split decided AFTER S3 evidence, not before; kill/scale pre-written | Split evidence-based | Our split: Spa Rs4,700 + Brand Rs300 + Hotel Rs0 cap, Google first | PDF claim vs our decision CONFLICT label |
+| B56 | Speed <5 min, named owner/shift; CRM pipeline+money+owner dashboard; automation official API; weekly content, GBP complete, monthly consented broadcast | Stage gates | Weekly report | PDF worked example |
+| B57 | Analytics spend>leads>CPL>bookings>revenue>ROAS weekly plain report; target CPL/ROAS MISSING; weekly kill/graduate/refresh, scale tracked profit only | No invented target | Report template | PDF worked example |
+
+### Honest limit
+
+| ID | Benchmark / threshold | Gate | Kaise naapenge | Source |
+|---|---|---|---|---|
+| B58 | Framework NOT run end-to-end live client real spend; first live run = pilot, benchmarks update from results | Pilot label | 30-day data review | PDF claim |
+| B59 | google/skills diagnostics NOT TESTED; 3 bundle PDFs (53 skills, 500 commands, Gojiberry) audit pending, not evidence | Not cited | Audit queue | PDF claim |
+| B60 | WhatsApp API, Meta/Google accounts, payment, domain connect-ready only till client/founder completes; nothing fake-live | Fake-live banned | Connection checklist | PDF claim |
+| B61 | Benchmarks are PROCESS benchmarks; outcome CPL/ROAS by niche only from measured client data later | Outcome claim banned till measured | Benchmark register | PDF claim |
+
+## Appendix A — PDF Benchmark Master Table (saare number ek jagah)
+
+| ID | Stage | Benchmark / threshold | Gate | Source |
+|---|---|---|---|---|
+| B01 | Hard Gate 1 | Tracking firing+verified BEFORE first rupee: Pixel/CAPI, GA4 events, call tracking, WhatsApp-click tracking | No tracking = no ads (never waived) | PDF claim; our rule same, call 30s+ primary |
+| B02 | Hard Gate 2 | Exact offer+price+validity+booking path written + client-approved before campaign build | No offer = no ads (never waived) | PDF claim; our rule same |
+| B03 | Supporting gate | No landing page -> no traffic campaign | Traffic blocked; call-only search alag decision (our deviation, labelled) | PDF claim; CONFLICT: hum call-only raasta khula rakhte hain |
+| B04 | Supporting gate | No lead-response owner -> no lead campaign | Launch blocked | PDF claim; adopted |
+| B05 | Supporting gate | No client-approved budget cap -> no launch | Launch blocked | PDF claim + our verified money rule |
+| B06 | Supporting gate | Spa/wellness creative Meta policy check before upload | Upload blocked till pass | PDF claim; adopted |
+| B07 | S1 Business research | Every fact sourced from client or live listing; unknowns = MISSING | Capacity known before ads | PDF claim |
+| B08 | S1 Business research | Ads must never sell more than business can serve (capacity ceiling) | Capacity gate pass | PDF claim; our data: 8 rooms/8 therapists supplied, capacity effectively not limit per user - CONFLICT label dono |
+| B09 | S2 Competitor research | Minimum 5 named competitors with evidence links | Research incomplete till 5 | PDF claim; CONFLICT: hamara census 204 listings, median rating 4.3, reviews 98 - zyada mazboot |
+| B10 | S2 Competitor research | Official Places data, not scraped phone harvesting | Scraping route banned | PDF claim; adopted |
+| B11 | S2 Competitor research | One clear gap client can own: price/speed/speciality/location/proof | Gap named before offer | PDF claim |
+| B12 | S3 Competitor ads | 10 real competitor ads saved (Meta Ad Library + Google Transparency Center) | Creative angles evidence-based, not taste | PDF claim; our status: direct Ad Library check NOT VERIFIED (account link pending) |
+| B13 | S3 Competitor ads | Each saved ad: one-line 'why this works'; longevity = likely working | Angle chosen vs evidence | PDF claim; longevity is inference, not proof - labelled |
+| B14 | S4 Offer design | One primary offer per campaign: service+price anchor+validity+capacity limit+booking path | Client approves in writing (Hard Gate 2) | PDF claim |
+| B15 | S4 Offer design | Offer fits margin + capacity from S1; scarcity/urgency only if true | Fake scarcity banned | PDF claim + our assumption labelled |
+| B16 | S5 Tracking | Meta Pixel+CAPI, GA4+GTM events, UTM convention, call tracking number, WhatsApp click event, CRM source field every lead | Verified test conversion (Hard Gate 1) | PDF claim |
+| B17 | S5 Tracking | Primary conversion definition (our addition): connected call 30s+; directions/engagement secondary only | Local actions ko lead ginna banned | Our verified audit data |
+| B18 | S6 Landing page | One page per offer; headline matches ad; price; real reviews only proof; form+WhatsApp+call | Page live + form into CRM + events fire | PDF claim |
+| B19 | S6 Landing page | Load fast on mid-range phone; phone-first; one primary action per screen | Speed pass (PDF number nahi deta = MISSING threshold) | PDF claim, threshold MISSING |
+| B20 | S7 Campaign build | Meta: Leads objective WhatsApp/form, prospecting vs retargeting split, CBO, creative matrix hook x angle x format | Structure written pre-launch | PDF claim; CONFLICT: hum Google Search first, Meta baad mein chhota test Rs300-500/day |
+| B21 | S7 Campaign build | Google: Search first, intent ladder, match-type gates; Performance Max only with guardrails + conversion volume | PMax blocked till volume+tracking | PDF claim + our rule |
+| B22 | S7 Campaign build | Kill/graduate/scale rules + fatigue watch + budget split written BEFORE launch (marketingskills decision system) | No rules = no launch | PDF claim + our numeric rules |
+| B23 | S8 Speed-to-lead | Every lead in CRM with source+campaign+timestamp; instant WhatsApp auto-reply official API only | No owner = no launch | PDF claim |
+| B24 | S8 Speed-to-lead | Human first response under 5 minutes in working hours | Named human per shift | PDF claim; our benchmark MISSING (measure first 30 days) |
+| B25 | S8 Speed-to-lead | Lead older than 1 hour without contact = red flag | Red list daily clear | PDF claim |
+| B26 | S9 CRM | Pipeline 6 stages: New>Contacted>Booked>Visited>Paid>Repeat | Zero leads without owner or next action | PDF claim |
+| B27 | S9 CRM | Assignment round-robin first; solver only when volume justifies | No over-engineering | PDF claim |
+| B28 | S9 CRM | No-show tracked; money advance/paid/pending reconciled to the rupee | Staff own leads only, owner sees all | PDF claim |
+| B29 | S10 Automation | Review ask honest, no gating/filtering unhappy; reminders, reactivation, abandoned-enquiry follow-up | Owner-visible ON/OFF switch every automation | PDF claim; adopted |
+| B30 | S10 Automation | Official WhatsApp API templates only; no QR unofficial; opt-out honoured instantly; template approval tracked; consent basis recorded | No consent = no message | PDF claim; unofficial = ban risk (our research) |
+| B31 | S11 Content | Weekly plan published on schedule; judged on enquiries + saves/shares, not vanity reach | No fake review/stock-as-own; AI disclosed where required | PDF claim; owner: user side |
+| B32 | S12 SEO/GEO/listings | GBP 100% complete: category, hours, services, photos, Q&A; NAP name/address/phone identical everywhere | Wrong phone/hours = fix before ads point there | PDF claim; owner: user side |
+| B33 | S12 SEO/GEO/listings | Local SEO service+area pages; GEO entity facts AI can cite; listings per vertical, quote-only where no publish API | Listing truth gate | PDF claim; SEO baad mein (user decision) |
+| B34 | S13 Newsletter/event | Monthly newsletter to consented past customers only; seasonal/event planned 1 month ahead; every send trackable offer | No purchased lists, ever | PDF claim; Phase 1 bojh nahi (our decision) |
+| B35 | S14 Analytics | One dashboard: spend, leads, CPL, bookings, show rate, revenue, ROAS by channel+campaign; weekly one-page plain report | No tracked revenue path = pause/fix, not scale | PDF claim |
+| B36 | S14 Analytics | Outcome targets CPL/ROAS: MISSING until first tracked data; no invented target | Target invent karna banned | PDF claim + our verified audit |
+| B37 | S15 Improvement | Weekly kill losers, graduate winners, refresh fatigued creative; fix weakest funnel step first: ad>page>response>booking>show>repeat | Scale only tracked profit, in steps, watch CPL as budget rises | PDF claim |
+| B38 | S15 Improvement | Monthly offer+budget review with client; every change logged reason+result; no change without hypothesis | Hypothesis-less change banned | PDF claim |
+| B39 | Team | 7 roles: Researcher S1-3, Ads lead S4/7/15, Creative S7/11, Tracking/CRM S5/6/8/9/10, Content S11-13, Analytics S14, Checker every gate | Checker always separate from builder of that stage | PDF claim |
+| B40 | Repo claim | coreyhaines31/marketingskills 69,418 stars, MIT, 43/45 KEEP - ads decision, creative, CRO, tracking, Stages 4/7/15 | Method engine candidate | PDF claim UNVERIFIED |
+| B41 | Repo claim | google/skills 27,940 stars, Apache-2.0, official, 36/45 KEEP account-gated - Ads API diagnostics, not campaign builder | Needs client account + developer token | PDF claim UNVERIFIED |
+| B42 | Repo claim | google/or-tools 16,880 stars, Apache-2.0, 34/45 KEEP-LATER - lead assignment/scheduling when volume outgrows rules | Later only | PDF claim UNVERIFIED |
+| B43 | Repo claim | Kappaemme-git/codex-first-customer-finder-skill 1,506 stars, MIT, 43/45 KEEP - evidence-scored prospecting, never sends outreach | Outreach auto-send banned | PDF claim UNVERIFIED |
+| B44 | Repo claim | Dropped: OpenGTM AGPL licence trap; Google-Maps-Scrapper Maps ToS + spam risk, official Places instead | Reject | PDF claim |
+| B45 | Repo claim | OpenOutreach conditional only: cold-email deliverability risk, paid credits, founder approval gate | Approval bina nahi | PDF claim |
+| B46 | Repo claim | Learning path performance-marketing-roadmap: metrics>Google>Meta>tracking>CRO>creative | Team joining path | PDF claim; doc reviewed by us |
+| B47 | Variation spa | Policy-safe creative critical; WhatsApp booking; capacity rooms x hours; repeat offers; review engine; never claim 24x7/services not offered | Truth gate | PDF claim; CONFLICT: client claims 24x7 supplied - verify before claim |
+| B48 | Variation hotel | Google Search+Maps intent first; listings; real photos/prices; weekend/event pushes | Truth gate | PDF claim |
+| B49 | Variation gym | Jan/season peaks; trial offer; lead-to-trial show rate key metric; retention automation | Show rate measured | PDF claim |
+| B50 | Variation real estate | High ticket long cycle; quality over volume; agent assignment own-lead visibility; site-visit tracking; portals quote-only no API | Visibility gate | PDF claim |
+| B51 | Variation dental | Trust/proof first; reminders+recall; flat-fee packages; never claim clinical verification; patient data staff login only | Data gate | PDF claim |
+| B52 | Worked spa | Budget Rs5,000/day approx Rs1,50,000/month; structure not promise; MISSING from client before launch | Cap approved | PDF worked example; our cap same, start Rs1,300/day |
+| B53 | Worked spa | Research: services/prices/capacity MISSING in PDF; 5+ Jaipur competitors; 10 competitor ads Meta Library | Evidence pack | PDF MISSING vs our verified - dono label |
+| B54 | Worked spa | Offer price+validity MISSING, client approval; tracking verified test lead; landing form into CRM | Hard gates | PDF worked example |
+| B55 | Worked spa | Meta Leads WhatsApp prospecting+retargeting + Google Search 'spa near me'; split decided AFTER S3 evidence, not before; kill/scale pre-written | Split evidence-based | PDF claim vs our decision CONFLICT label |
+| B56 | Worked spa | Speed <5 min, named owner/shift; CRM pipeline+money+owner dashboard; automation official API; weekly content, GBP complete, monthly consented broadcast | Stage gates | PDF worked example |
+| B57 | Worked spa | Analytics spend>leads>CPL>bookings>revenue>ROAS weekly plain report; target CPL/ROAS MISSING; weekly kill/graduate/refresh, scale tracked profit only | No invented target | PDF worked example |
+| B58 | Honest limit | Framework NOT run end-to-end live client real spend; first live run = pilot, benchmarks update from results | Pilot label | PDF claim |
+| B59 | Honest limit | google/skills diagnostics NOT TESTED; 3 bundle PDFs (53 skills, 500 commands, Gojiberry) audit pending, not evidence | Not cited | PDF claim |
+| B60 | Honest limit | WhatsApp API, Meta/Google accounts, payment, domain connect-ready only till client/founder completes; nothing fake-live | Fake-live banned | PDF claim |
+| B61 | Honest limit | Benchmarks are PROCESS benchmarks; outcome CPL/ROAS by niche only from measured client data later | Outcome claim banned till measured | PDF claim |
+
+## Appendix B — Conflict Register (PDF vs hamara sach)
+
+| Topic | PDF bolta hai | Hamara data/faisla | Final rule |
+|---|---|---|---|
+| Competitor count | Minimum 5 | Census 204, rating median 4.3, reviews median 98, price public 16.7%, website 20.1% | Census wala mazboot; 5 sirf minimum floor |
+| Channel order | Meta + Google barabar | Google Search pehle, Meta baad mein Rs300-500/day test | Google-first (intent business) |
+| Budget split | S3 evidence ke baad decide | Spa Rs4,700 + Brand Rs300 + Hotel Rs0 cap, start ~Rs1,300/day | Cap fix, start neeche, split data se badlega |
+| Landing page | Nahi to traffic nahi | Call-only search raasta khula | Traffic campaign ko page chahiye, call-only alag gate |
+| Capacity | Ads capacity se zyada na beche | User: capacity limit nahi, 8 room/8 therapist | Dono label; slot bharne par gate lagega |
+| 24x7 claim | Sach nahi to mat likho | Client claim 24x7 supplied, verification pending | Verify hue bina ad mein pakka claim nahi |
+| Prices | PDF mein MISSING | Supplied Rs999-3,500, 60 min each, Normal Rs999 matlab UNKNOWN | Price supplied label, Normal matlab pakka hue bina ad nahi |
+| Repo stars/KEEP | 69,418 / 27,940 / 16,880 / 1,506 stars, KEEP scores | Hamne independently verify nahi kiye | UNVERIFIED label, install se pehle audit |
+
+## Appendix C — Formula aur number jo PDF mein NAHI hain (MISSING)
+
+- Page speed ka exact seconds threshold: MISSING.
+- CPL/ROAS outcome target kisi niche ka: MISSING, pehle tracked data ke baad.
+- Call-to-booking rate benchmark: MISSING, 30 din measure hoga.
+- Creative fatigue ka numeric threshold: MISSING (sirf 'fatigue watch' likha hai).
+- PMax ke liye conversion volume ka exact number: MISSING (sirf 'conversion volume' likha hai).
+- OR-Tools lagane ka volume trigger number: MISSING.
+- Isliye ye number koi invent nahi karega; pilot data se banege.
+
 ## Quick Start — naye client ke liye
 
 - Config copy karo: [config/client.example.yaml](config/client.example.yaml)
