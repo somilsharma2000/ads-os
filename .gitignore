@@ -1,0 +1,8 @@
+.env
+*.env
+config/client.yaml
+data/
+*.csv
+!templates/*.csv
+__pycache__/
+.DS_Store

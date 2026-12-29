@@ -1,0 +1,13 @@
+# Example only — asli file config/client.yaml rakho, wo .gitignore mein hai.
+client_name: "EXAMPLE SPA"
+city: "Jaipur"
+area: "Mansarovar"
+phone: "+91-XXXXXXXXXX"
+whatsapp: "+91-XXXXXXXXXX"
+backup_phone: "+91-XXXXXXXXXX"
+budget_cap_per_day_inr: 5000
+start_budget_per_day_inr: 1300
+target_saving_per_customer_inr: 300
+primary_conversion: "connected_call_30s_plus"
+ads_scope: "spa_only"
+# Secret/token/password yahan kabhi nahi.
