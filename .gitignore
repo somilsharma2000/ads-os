@@ -6,3 +6,4 @@ data/
 !templates/*.csv
 __pycache__/
 .DS_Store
+!sample-data/*.csv

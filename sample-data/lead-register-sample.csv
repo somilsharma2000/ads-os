@@ -1,0 +1,5 @@
+date,source,score,booking,amount,response_minutes
+2026-12-30,google-call,92,yes,2000,3
+2026-12-30,google-call,80,yes,999,5
+2026-12-30,whatsapp,65,no,0,12
+2026-12-30,google-call,20,no,0,40

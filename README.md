@@ -37,3 +37,28 @@ Paisa sabse last. Budget cap matlab cap hai, target nahi.
 | Missed-call callback, repeat customer | User |
 | SEO/GEO/AEO, multi-client mode | Baad mein |
 | Billing/invoice | OS mein nahi (hata diya) |
+
+## v2 — Runnable tools (production-level base)
+Sab tools Python stdlib only hain — pip install kuch nahi.
+```bash
+python3 -m unittest discover -s tests -v          # tests
+python3 tools/lead_scorer.py sample-data/leads-sample.csv /tmp/scored.csv
+python3 tools/report_generator.py sample-data/lead-register-sample.csv --spend 1300 --days 1
+python3 tools/budget_guard.py --spend-today 4600 --cap 5000 --hour 18
+python3 tools/budget_guard.py --keyword-spend 900 --qualified 0 --target-cpl 300 --clicks 40
+python3 tools/competitor_watch.py sample-data/competitors-old.csv sample-data/competitors-new.csv
+python3 tools/negative_gate.py sample-data/negatives-sample.txt  # sample me 1 FAIL jaan-boojh kar hai, exit 1 aayega
+python3 tools/approval_queue.py --file /tmp/q.json propose "Pause keyword X" --reason "0 lead"
+python3 -m http.server --directory admin --bind 127.0.0.1 8000     # admin dashboard: localhost:8000
+```
+- `tools/` — lead scorer (0–100 + reason + spam filter), report generator,
+  budget guard (cap/pacing/kill-rule), approval queue (dry-run default),
+  competitor watch (snapshot diff, scraping nahi), negative keyword 4-gate.
+- `admin/` — static dashboard + spec. Sample data only.
+- `sample-data/` — placeholder example, asli client data kabhi repo mein nahi.
+
+## Honest status v2
+- **Production-ready hai:** offline tools, tests, gates, report math, approval log.
+- **Abhi nahi:** live Google/Meta API connection (developer token + approval chahiye),
+  GBP review automation (verified profile + Basic Access), WhatsApp API inbox,
+  live campaign. Paisa aur live change sirf owner ki haan se.

@@ -1,0 +1,4 @@
+name,phone,service_match,price_accepted,area_match,time_ready,notes
+Example Hot Lead,9999999999,yes,yes,yes,yes,deep tissue aaj shaam
+Example Warm Lead,9999999998,yes,unknown,yes,unknown,price poochha
+Example Spam,12345,no,no,no,no,job vacancy chahiye

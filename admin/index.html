@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ads OS Admin (Sample)</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#eee}
+main{max-width:900px;margin:auto;padding:20px}
+.card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0}
+.bar{height:14px;background:#333;border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:#c9a227}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #333;text-align:left}
+.hot{color:#7ee787}.warm{color:#e3b341}.cold{color:#f85149}
+small{color:#999}
+</style></head><body><main>
+<h1>Ads OS Admin</h1><small id="note"></small>
+<div class="card"><h2>Budget</h2><div class="bar"><i id="budgetbar"></i></div><p id="budget"></p></div>
+<div class="card"><h2>Report Summary</h2><p id="report"></p></div>
+<div class="card"><h2>Leads</h2><table><thead><tr><th>Name</th><th>Score</th><th>Stage</th><th>Service</th></tr></thead><tbody id="leads"></tbody></table></div>
+<div class="card"><h2>Approvals Pending</h2><p id="approvals"></p>
+<h2>Competitor Changes</h2><ul id="comp"></ul></div>
+</main><script>
+fetch('data.json').then(r=>r.json()).then(d=>{
+ document.getElementById('note').textContent=d.note;
+ const pct=Math.min(100,100*d.budget.spend_today_inr/d.budget.cap_per_day_inr);
+ document.getElementById('budgetbar').style.width=pct+'%';
+ document.getElementById('budget').textContent=`₹${d.budget.spend_today_inr} / ₹${d.budget.cap_per_day_inr} cap (${pct.toFixed(0)}%)`;
+ const r=d.report;
+ document.getElementById('report').textContent=`Leads ${r.leads} · Qualified ${r.qualified} · Bookings ${r.bookings} · Revenue ₹${r.revenue_inr} · Cost/booking ₹${r.cost_per_booking_inr} · Saving target ₹${r.target_saving_inr}`;
+ const tbody=document.getElementById('leads');
+ d.leads.forEach(l=>{const tr=document.createElement('tr');
+  [l.name,l.score,l.stage,l.service].forEach((v,i)=>{const td=document.createElement('td');
+   td.textContent=v; if(i===2)td.className=l.stage.split('/')[0]; tr.appendChild(td);});
+  tbody.appendChild(tr);});
+ document.getElementById('approvals').textContent=d.approvals_pending+' change owner approval ka wait kar raha hai';
+ const comp=document.getElementById('comp');
+ d.competitor_changes.forEach(c=>{const li=document.createElement('li');
+  li.textContent=c; comp.appendChild(li);});
+}).catch(()=>{document.getElementById('note').textContent='data.json load nahi hua — local server se kholo: python3 -m http.server';});
+</script></body></html>
