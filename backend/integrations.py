@@ -130,6 +130,138 @@ CONNECTORS = [
     },
 ]
 BY_ID = {c["id"]: c for c in CONNECTORS}
+
+# ---------- capability registry ----------
+# Har operation ka support level. Ye PLAN hai, live sach nahi: connector
+# 'connected' + verify test pass hue bina koi external operation asal mein
+# nahi chalega (status registry() mein alag se dikhta hai).
+#   api         = direct API/webhook operation (connect hone par)
+#   read-only   = sirf padhna; Ads OS ismein likhta nahi
+#   write       = API se likhna (routine, connect hone par)
+#   approval    = owner approval record ke baad hi hoga, auto kabhi nahi
+#   manual      = insaan provider UI/offline karega, Ads OS result darj karega
+#   unsupported = jaan-boojh kar nahi karte (policy/API band/unsafe)
+SUPPORT_LEVELS = {
+    "api": "Direct API/webhook operation, connector connected hone par.",
+    "read-only": "Sirf padhna hai; Ads OS is connector mein likhta nahi.",
+    "write": "API se likhna, connector connected hone par.",
+    "approval": "Owner approval record ke baad hi; auto-execute kabhi nahi.",
+    "manual": "Insaan provider UI/offline karega; Ads OS sirf result darj karega.",
+    "unsupported": "Jaan-boojh kar support nahi (policy, band API, ya unsafe).",
+}
+
+def _op(operation, support, direction, note):
+    return {"operation": operation, "support": support, "direction": direction,
+            "approval_required": support == "approval", "note": note}
+
+CAPABILITY_REGISTRY = {
+    "google_ads": [
+        _op("read_campaigns", "read-only", "read", "Campaign list/status padhna."),
+        _op("read_spend", "read-only", "read", "Spend Platform-reported hai, invoice se milan alag."),
+        _op("read_conversions", "read-only", "read", "Platform conversion asal booking nahi; register sach hai."),
+        _op("budget_change", "approval", "write", "Budget badalna owner approval ke baad hi."),
+        _op("pause_campaign", "approval", "write", "Emergency pause bhi proposal + approval; auto-pause nahi."),
+        _op("auto_pause_without_approval", "unsupported", "write", "Bina approval khud pause karna band hai."),
+        _op("offline_conversion_upload", "manual", "write", "CSV export Ads OS dega; upload owner karega (consent gate ke saath)."),
+        _op("create_campaign", "manual", "write", "Naya campaign owner Google Ads UI mein banayega; Ads OS plan dega."),
+    ],
+    "meta_ads": [
+        _op("read_campaigns", "read-only", "read", "Campaign/ad set status padhna."),
+        _op("read_spend", "read-only", "read", "Spend Platform-reported hai; 1.75x overspend risk budget guard dekhega."),
+        _op("read_results", "read-only", "read", "Meta results asal booking nahi; register sach hai."),
+        _op("create_campaign_paused", "approval", "write", "Campaign PAUSED banege; chalu owner approval se."),
+        _op("budget_change", "approval", "write", "Budget badalna owner approval ke baad hi."),
+        _op("pause_campaign", "approval", "write", "Emergency pause proposal + approval; auto-pause nahi."),
+        _op("auto_pause_without_approval", "unsupported", "write", "Bina approval khud pause karna band hai."),
+        _op("leadgen_webhook", "api", "read", "Lead form webhook se aayega (signature verify ke baad)."),
+    ],
+    "gbp": [
+        _op("read_profile", "read-only", "read", "Profile details padhna."),
+        _op("read_reviews", "read-only", "read", "Reviews padhna."),
+        _op("read_insights", "read-only", "read", "Calls/directions Platform-reported hain, lead nahi."),
+        _op("review_reply", "approval", "write", "Reply draft banege; post human approval ke baad."),
+        _op("create_post", "approval", "write", "Post approval gate ke baad."),
+        _op("profile_verification", "manual", "action", "Video verification owner khud client par karega."),
+        _op("photo_upload", "manual", "write", "Asal photos owner khud dalega; AI photo asal kaam nahi dikhayenge."),
+        _op("qa_api", "unsupported", "read", "GBP Q&A API band ho chuki hai; uspar plan nahi."),
+        _op("auto_review_reply", "unsupported", "write", "Bina human approval review reply post nahi hoga."),
+    ],
+    "ga4": [
+        _op("read_sessions", "read-only", "read", "Sessions/traffic padhna."),
+        _op("read_conversions", "read-only", "read", "GA4 conversion register booking se alag rakho."),
+        _op("read_landing_pages", "read-only", "read", "Landing page report padhna."),
+        _op("write_events", "unsupported", "write", "Ads OS GA4 mein kuch likhta nahi."),
+        _op("configure_property", "manual", "action", "Property/tag setup owner GA4 UI mein karega."),
+    ],
+    "whatsapp_cloud": [
+        _op("receive_messages", "api", "read", "Incoming message webhook se (signature verify ke baad)."),
+        _op("delivery_status", "api", "read", "Delivery/read status webhook se."),
+        _op("reply_in_24h_window", "write", "write", "24h window mein jawab, official Cloud API se."),
+        _op("template_message", "approval", "write", "Approved template + customer opt-in, dono chahiye."),
+        _op("broadcast_without_opt_in", "unsupported", "write", "Bina opt-in broadcast kabhi nahi."),
+        _op("unofficial_api", "unsupported", "write", "Unofficial WhatsApp API kabhi nahi (ban risk)."),
+    ],
+    "crm": [
+        _op("read_lead_status", "read-only", "read", "CRM se lead status padhna."),
+        _op("read_booking_status", "read-only", "read", "Booking status padhna."),
+        _op("push_lead", "write", "write", "Nayi lead CRM mein bhejna."),
+        _op("update_status", "write", "write", "Stage/status sync karna."),
+        _op("delete_lead", "approval", "write", "Delete owner approval ke baad hi."),
+    ],
+    "google_sheets": [
+        _op("read_lead_rows", "read-only", "read", "Lead sheet padhna (backup/import ke liye)."),
+        _op("read_spend_rows", "read-only", "read", "Spend sheet padhna."),
+        _op("append_report_rows", "write", "write", "Report rows sheet mein jodna."),
+        _op("update_lead_status_column", "write", "write", "Status column update karna."),
+        _op("primary_database", "unsupported", "write", "Sheet main database nahi hai; SQLite hi source of truth hai."),
+    ],
+    "webhooks_in": [
+        _op("receive_event", "api", "read", "HMAC signature sahi ho tabhi event accept hoga."),
+        _op("queue_job", "api", "write", "Event retry queue mein jayega."),
+        _op("accept_unsigned_event", "unsupported", "read", "Bina/galat signature event kabhi accept nahi."),
+    ],
+    "webhooks_out": [
+        _op("send_signed_event", "api", "write", "Har outgoing event HMAC signed jayega."),
+        _op("retry_delivery", "api", "write", "Fail par backoff ke saath retry, phir dead."),
+        _op("send_unsigned_event", "unsupported", "write", "Unsigned event bhejna band hai."),
+    ],
+}
+
+def capability_registry():
+    """{connector_id: [operations]} ki copy (original mutate nahi hoga)."""
+    return {cid: [dict(op) for op in ops]
+            for cid, ops in CAPABILITY_REGISTRY.items()}
+
+def operations_for(connector_id):
+    if connector_id not in BY_ID:
+        raise ValueError(f"unknown connector: {connector_id}")
+    return [dict(op) for op in CAPABILITY_REGISTRY.get(connector_id, [])]
+
+def validate_capability_registry():
+    """Registry apne hi rules par khara hai ya nahi. Errors ki list;
+    khaali list = sahi. Har connector cover ho, support level valid ho,
+    approval wale operation par approval_required True ho."""
+    errors = []
+    for cid in BY_ID:
+        ops = CAPABILITY_REGISTRY.get(cid)
+        if not ops:
+            errors.append(f"{cid}: operations missing")
+            continue
+        seen = set()
+        for op in ops:
+            if op["operation"] in seen:
+                errors.append(f"{cid}: duplicate operation {op['operation']}")
+            seen.add(op["operation"])
+            if op["support"] not in SUPPORT_LEVELS:
+                errors.append(f"{cid}.{op['operation']}: bad support {op['support']!r}")
+            if op["direction"] not in ("read", "write", "action"):
+                errors.append(f"{cid}.{op['operation']}: bad direction {op['direction']!r}")
+            if op["approval_required"] != (op["support"] == "approval"):
+                errors.append(f"{cid}.{op['operation']}: approval_required mismatch")
+    for cid in CAPABILITY_REGISTRY:
+        if cid not in BY_ID:
+            errors.append(f"{cid}: registry mein hai par connector nahi")
+    return errors
 # Sirf ye provider webhook POST bhej sakte hain (baaki ka webhook hai hi nahi)
 WEBHOOK_PROVIDERS = {c["id"] for c in CONNECTORS if c["webhook_events"] and c["id"] != "webhooks_out"}
 
@@ -188,12 +320,21 @@ def registry(db=None, env=None):
     out = []
     for c in CONNECTORS:
         row = stored.get(c["id"], {})
+        ops = operations_for(c["id"])
+        summary = {level: sum(1 for op in ops if op["support"] == level)
+                   for level in SUPPORT_LEVELS}
         out.append({
             **c,
             "status": row.get("status") or derived_status(c, env),
             "last_error": row.get("last_error") or "",
             "last_checked_at": row.get("last_checked_at"),
             "env_present": {k: bool(str(env.get(k, "")).strip()) for k in c["required_env"]},
+            # Capability registry: plan hai, live nahi. status 'connected'
+            # + verify hue bina external operation asal mein nahi chalega.
+            "operations": ops,
+            "support_summary": summary,
+            "capability_note": "Plan hai, live nahi: status connected + verify "
+                               "hue bina external operation nahi chalega.",
         })
     return out
 

@@ -27,7 +27,8 @@ header{padding:22px 16px 2px;max-width:880px;margin:auto;display:flex;justify-co
 main{max-width:880px;margin:auto;padding:14px 16px calc(132px + env(safe-area-inset-bottom))}
 main:focus{outline:none}
 /* KPI — 4 number, paisa pehle */
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 8px}
+.kpi-source{color:var(--mut);font-size:13px;margin:0 2px 14px}
 @media(min-width:680px){.kpis{grid-template-columns:repeat(4,1fr)}}
 .kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);min-width:0}
 .kpi:first-child{border-color:rgba(217,180,92,.55)}
@@ -59,7 +60,7 @@ button:active{transform:scale(.985)}
 button.primary{display:block;width:100%;margin-top:16px}
 button.ghost{background:transparent;color:var(--gold);border:1px solid rgba(217,180,92,.7)}
 button.danger{background:transparent;color:var(--bad);border:1px solid rgba(242,139,118,.65)}
-button.small{min-height:44px;padding:9px 15px;font-size:14px;margin:10px 8px 0 0}
+button.small{min-height:48px;padding:9px 15px;font-size:14px;margin:10px 8px 0 0}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .btnrow button{margin:0;flex:1 1 180px}
 .err{color:var(--bad);font-size:14px;margin:10px 0 0}
@@ -84,7 +85,7 @@ font-size:20px;line-height:1;font-weight:850;background:var(--card2);border:1px 
 .lead small{color:var(--mut);display:block;margin-top:2px;overflow-wrap:anywhere}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:750;border:1px solid var(--line);margin-top:6px}
 .badge.pending{color:var(--warn)}.badge.approved{color:var(--ok)}.badge.rejected{color:var(--bad)}
-.icon-btn{flex:0 0 44px;width:44px;min-height:44px;padding:0;background:transparent;color:var(--mut);border:1px solid var(--line);font-size:19px}
+.icon-btn{flex:0 0 48px;width:48px;min-height:48px;padding:0;background:transparent;color:var(--mut);border:1px solid var(--line);font-size:19px}
 .empty{color:var(--mut);border:1px dashed var(--line);border-radius:var(--r-sm);padding:18px;text-align:center;margin:0}
 ul.feed{margin:10px 0 0;padding-left:19px}ul.feed li{margin:7px 0;overflow-wrap:anywhere}
 .conn{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -131,8 +132,9 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 <div class="kpi"><b id="k-spend">₹0</b><span>Aaj ka kharch</span><div class="sub" id="k-cap"></div></div>
 <div class="kpi"><b id="k-leads">0</b><span>Achhi lead (aaj)</span><div class="sub" id="k-leads-sub"></div></div>
 <div class="kpi"><b id="k-book">0</b><span>Booking (aaj)</span><div class="sub" id="k-rev"></div></div>
-<div class="kpi"><b id="k-cpb">n/a</b><span>Ek booking ka kharch</span><div class="sub">Saving target ₹300</div></div>
+<div class="kpi"><b id="k-cpb">—</b><span>Ek booking ka kharch</span><div class="sub" id="k-cpb-sub">Booking hone par dikhega</div></div>
 </div>
+<p class="kpi-source" id="k-source">Kharch haath se bhara hai, live Ads juda nahi</p>
 
 <section class="view active" id="view-home" role="tabpanel" tabindex="0" aria-labelledby="tab-home">
 <div class="notice" id="sample-notice" hidden>
@@ -266,9 +268,9 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <nav aria-label="Dashboard sections" role="tablist">
 <button type="button" role="tab" id="tab-home" data-view="home" aria-selected="true" aria-controls="view-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/></svg>Home</button>
-<button type="button" role="tab" id="tab-leads" data-view="leads" aria-selected="false" aria-controls="view-leads" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Leads</button>
+<button type="button" role="tab" id="tab-leads" data-view="leads" aria-selected="false" aria-controls="view-leads" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Lead</button>
 <button type="button" role="tab" id="tab-approvals" data-view="approvals" aria-selected="false" aria-controls="view-approvals" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Approval<span class="nav-badge" id="approval-badge" aria-label="pending approval"></span></button>
-<button type="button" role="tab" id="tab-more" data-view="more" aria-selected="false" aria-controls="view-more" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Aur</button>
+<button type="button" role="tab" id="tab-more" data-view="more" aria-selected="false" aria-controls="view-more" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Aur tools</button>
 </nav>
 <script>
 "use strict";
@@ -666,16 +668,19 @@ function render(){
  const qual=todayLeads.filter(l=>(l.score||0)>=45).length,book=todayLeads.filter(l=>l.booked),
   rev=book.reduce((a,l)=>a+(+l.money||0),0);
  $("k-spend").textContent=stale?inr(S.spend)+" *":inr(S.spend);
- $("k-cap").textContent="Cap "+inr(S.cap)+" · "+b.pct.toFixed(0)+"%"+(stale?" · purani date":"");
+ $("k-cap").textContent="Cap "+inr(S.cap)+" · "+(S.spend>S.cap?"cap se "+inr(S.spend-S.cap)+" upar":inr(S.cap-S.spend)+" bacha")+(stale?" · purani date":"");
+ $("k-source").textContent=S.sample?"SAMPLE data hai, asal nahi · live Ads juda nahi":"Kharch haath se bhara hai, live Ads juda nahi";
  $("k-leads").textContent=qual;
  $("k-leads-sub").textContent=todayLeads.length+" lead aaj · "+S.leads.length+" kul";
  $("k-book").textContent=book.length;
  $("k-rev").textContent=inr(rev)+" aaya";
- $("k-cpb").textContent=!stale&&book.length&&S.spend?inr(Math.round(S.spend/book.length)):"n/a";
+ const cpbOk=!stale&&book.length&&S.spend;
+ $("k-cpb").textContent=cpbOk?inr(Math.round(S.spend/book.length)):"—";
+ $("k-cpb-sub").textContent=cpbOk?"Target: har booking par ₹300 bachat":stale?"Purani date ka kharch hai":!book.length?"Booking hone par dikhega":"Kharch bharne par dikhega";
  $("reportmsg").textContent=todayLeads.length?
   "Aaj: "+qual+" achhi lead · "+book.length+" booking · "+inr(rev)+" paisa aaya. Ek achhi lead ka kharch: "+
-  (!stale&&qual&&S.spend?inr(Math.round(S.spend/qual)):"n/a (purani date ka kharch)")+". Asal saving tab pakki hogi jab asal margin pata chalega."
-  :"Aaj abhi koi lead nahi hai. Leads tab se pehli lead add karo, report yahan banege.";
+  (!stale&&qual&&S.spend?inr(Math.round(S.spend/qual)):"abhi nahi ("+(stale?"purani date ka kharch hai":!qual?"achhi lead nahi hai":"kharch bhara nahi hai")+")")+". Asal saving tab pakki hogi jab asal margin pata chalega."
+  :"Aaj abhi koi lead nahi hai. Lead tab se pehli lead add karo, report yahan banege.";
  const sorted=S.leads.map((l,i)=>({l,i})).sort((a,b2)=>(b2.l.score||0)-(a.l.score||0));
  $("leadlist").innerHTML=sorted.length?sorted.map(({l,i})=>{
   const st=String(l.stage||"cold").split("/")[0];

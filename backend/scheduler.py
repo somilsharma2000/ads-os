@@ -7,7 +7,7 @@ Jobs sirf notification/draft banate hain — message khud nahi bhejte.
 import json, os, sys
 from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from backend import ops
+from backend import budget_guard_x, events, ops
 from backend.db import DB
 
 DEFAULT_JOBS = [("budget_check", "daily"), ("daily_report", "daily"),
@@ -21,7 +21,8 @@ def ensure_jobs(db):
 def _budget_check(db, cap):
     spent = db.rows("SELECT COALESCE(SUM(amount),0) s FROM spend WHERE date=date('now','localtime')")[0]["s"]
     state, nid = ops.budget_alert(db, spent, cap)
-    return {"spent": spent, "cap": cap, "state": state, "notification_id": nid}
+    return {"spent": spent, "cap": cap, "state": state, "notification_id": nid,
+            "cross_platform": budget_guard_x.status_from_db(db, cap=cap)}
 
 def _daily_report(db):
     leads = db.rows("SELECT * FROM leads")
@@ -29,7 +30,10 @@ def _daily_report(db):
     booked = [l for l in leads if l["booked"]]
     summary = {"leads": len(leads), "qualified": sum(1 for l in leads if (l["score"] or 0) >= 45),
                "bookings": len(booked), "revenue": sum(l["amount"] or 0 for l in booked),
-               "spend": spend, "quality": ops.data_quality(db)}
+               "spend": spend, "quality": ops.data_quality(db),
+               "reconciled": False,
+               "source_of_truth": events.metric_labels(reconciled=False),
+               "labels": {k: v["label"] for k, v in events.metric_labels().items()}}
     day = datetime.now().date().isoformat()
     ops.notify(db, "report", f"Daily report {day}",
                json.dumps(summary, ensure_ascii=False), "info", f"report-{day}")

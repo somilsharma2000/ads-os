@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS leads(
  booked INTEGER DEFAULT 0, amount REAL DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS spend(
  id INTEGER PRIMARY KEY, client_id TEXT DEFAULT 'default', date TEXT, amount REAL,
- channel TEXT DEFAULT 'google', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+ channel TEXT DEFAULT 'google', platform TEXT DEFAULT 'google',
+ created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS approvals(
  id INTEGER PRIMARY KEY, client_id TEXT DEFAULT 'default', title TEXT, detail TEXT,
  status TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, decided_at TEXT);
@@ -27,6 +28,20 @@ def connect(path=None):
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    # Safe migration: purani DB mein spend.platform nahi hota. Column jodo
+    # aur channel se backfill karo; koi row delete/overwrite nahi hoti.
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(spend)")}
+    if cols and "platform" not in cols:
+        conn.execute("ALTER TABLE spend ADD COLUMN platform TEXT")
+        cols.add("platform")
+    if "platform" in cols:
+        conn.execute(
+            "UPDATE spend SET platform = CASE "
+            "WHEN lower(COALESCE(channel,'')) IN ('google','google_ads','googleads','gads','adwords','search') THEN 'google' "
+            "WHEN lower(COALESCE(channel,'')) IN ('meta','meta_ads','facebook','fb','instagram','ig') THEN 'meta' "
+            "ELSE 'other' END "
+            "WHERE platform IS NULL OR platform = ''")
+    conn.commit()
     return conn
 class DB:
     def __init__(self, path=None): self.conn = connect(path)

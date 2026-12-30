@@ -3,17 +3,21 @@
 Run: ADSOS_TOKEN=change-me python3 -m backend.app  (port ADSOS_PORT, default 8787)
 Auth: header X-AdsOS-Token must match ADSOS_TOKEN. No token set = server refuses start.
 Endpoints: GET /health, GET/POST /leads, PATCH /leads/<id>, GET/POST /spend,
-GET /budget, GET/POST /approvals, POST /approvals/<id>/decide,
-GET/POST /competitors, GET /report, GET /integrations, GET /webhooks/events,
+GET /budget, GET /budget/cross-platform (Google+Meta combined vs cap),
+POST /budget/cross-platform/propose-pause (proposal only, approval gate),
+GET/POST /approvals, POST /approvals/<id>/decide,
+GET/POST /competitors, GET /report (source-of-truth labels ke saath),
+GET /integrations (capability registry ke saath), GET /events/dictionary,
+POST /events/validate, GET /webhooks/events,
 POST /webhooks/<provider> (HMAC signature auth, token nahi),
 GET /webhooks/<provider> (Meta/WhatsApp hub verification)
 Money rules: cap default 5000/day, WATCH 70%, ALERT 90%, STOP >=100%.
 """
-import json, os, re, sys, time
+import datetime, json, math, os, re, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from backend import csv_io, integrations, ops, worker
+from backend import budget_guard_x, csv_io, events, integrations, ops, worker
 from backend import scheduler
 from backend.db import DB
 from tools.lead_scorer import score_lead
@@ -109,7 +113,20 @@ class Handler(BaseHTTPRequestHandler):
             db = self.db
             if path == "/integrations" and method == "GET":
                 if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
-                return self.send_json(200, {"connectors": integrations.registry(db)})
+                return self.send_json(200, {"connectors": integrations.registry(db),
+                    "support_levels": integrations.SUPPORT_LEVELS,
+                    "capability_registry": integrations.capability_registry(),
+                    "note": "Capability registry plan hai; connector connected + verify hue bina external operation nahi chalega."})
+            if path == "/events/dictionary" and method == "GET":
+                return self.send_json(200, events.dictionary())
+            if path == "/events/validate" and method == "POST":
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
+                d = self.body_json()
+                payload = d.get("payload") if isinstance(d.get("payload"), dict) else {
+                    k: v for k, v in d.items()
+                    if k not in ("event", "event_type", "name", "payload")}
+                return self.send_json(200, events.validate_event(
+                    d.get("event") or d.get("event_type") or d.get("name"), payload))
             if path == "/webhooks/events" and method == "GET":
                 if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
                 integrations.ensure_tables(db)
@@ -162,13 +179,65 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/spend" and method == "POST":
                 if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
                 d = self.body_json()
+                if isinstance(d.get("amount"), bool):
+                    return self.send_json(400, {"error":"amount number hona chahiye"})
                 amt = float(d.get("amount", 0))
-                if amt < 0: return self.send_json(400, {"error":"amount must be >= 0"})
-                db.q("INSERT INTO spend(date,amount,channel) VALUES(?,?,?)",(d.get("date"), amt, d.get("channel","google")))
+                if not math.isfinite(amt) or amt < 0:
+                    return self.send_json(400, {"error":"amount must be a finite number >= 0"})
+                # platform naya field hai; channel purana naam hai, dono chalte hain.
+                # platform diya gaya ho aur unknown ho to 400 (guess nahi);
+                # sirf legacy channel unknown ho to 'other' bucket, channel as-is save.
+                if d.get("platform") is not None:
+                    platform = budget_guard_x.normalize_platform(d.get("platform"))
+                    if platform is None:
+                        return self.send_json(400, {"error":"platform google/meta/other mein se ho"})
+                    channel = str(d.get("channel") or platform)
+                else:
+                    channel = str(d.get("channel") or "google")
+                    platform = budget_guard_x.normalize_platform(channel, default="other")
+                date = d.get("date") or datetime.date.today().isoformat()
+                try:
+                    datetime.date.fromisoformat(str(date))
+                except ValueError:
+                    return self.send_json(400, {"error":"date YYYY-MM-DD mein ho"})
+                budget_guard_x.ensure_spend_schema(db)
+                db.q("INSERT INTO spend(date,amount,channel,platform) VALUES(?,?,?,?)",
+                     (str(date), amt, channel, platform))
                 spent = self.today_spend(); ops.budget_alert(db, spent, CAP)
-                return self.send_json(201, budget_status(spent))
+                return self.send_json(201, {**budget_status(spent),
+                    "date": str(date), "channel": channel, "platform": platform,
+                    "cross_platform": budget_guard_x.status_from_db(db, cap=CAP)})
             if path == "/budget" and method == "GET":
-                return self.send_json(200, budget_status(self.today_spend()))
+                # cross_platform bhi isi mein hai, isliye wahi role gate jo
+                # /budget/cross-platform par hai (client = report only).
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
+                return self.send_json(200, {**budget_status(self.today_spend()),
+                    "cross_platform": budget_guard_x.status_from_db(db, cap=CAP)})
+            if path == "/budget/cross-platform" and method == "GET":
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
+                params = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+                def _opt_float(name):
+                    return float(params[name]) if params.get(name) not in (None, "") else None
+                date = params.get("date") or None
+                if date:
+                    datetime.date.fromisoformat(date)  # galat date par 400 (ValueError handler)
+                return self.send_json(200, budget_guard_x.status_from_db(
+                    db, cap=CAP, date=date,
+                    google_budget=_opt_float("google_budget"),
+                    meta_budget=_opt_float("meta_budget")))
+            if path == "/budget/cross-platform/propose-pause" and method == "POST":
+                # Proposal sirf approvals queue mein jata hai. Pause execute
+                # yahan kabhi nahi hota; owner approval alag step hai.
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
+                d = self.body_json()
+                status = budget_guard_x.status_from_db(
+                    db, cap=CAP,
+                    google_budget=d.get("google_budget"), meta_budget=d.get("meta_budget"))
+                approval_id, note = budget_guard_x.propose_emergency_pause(db, status)
+                return self.send_json(201 if approval_id else 200, {
+                    "approval_id": approval_id, "note": note,
+                    "auto_execute": False, "executed": False,
+                    "cross_platform": status})
             if path == "/approvals" and method == "GET":
                 if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
                 return self.send_json(200, {"approvals": db.rows("SELECT * FROM approvals ORDER BY id DESC LIMIT 200")})
@@ -200,11 +269,21 @@ class Handler(BaseHTTPRequestHandler):
                 leads = db.rows("SELECT * FROM leads"); spend = db.rows("SELECT COALESCE(SUM(amount),0) s FROM spend")[0]["s"]
                 booked = [l for l in leads if l["booked"]]; revenue = sum(l["amount"] or 0 for l in booked)
                 qualified = [l for l in leads if (l["score"] or 0) >= 45]
+                # Reconciled label sirf owner assert kar sakta hai, jab usne
+                # payment/invoice se milan kar liya ho. Warna Actual/Platform-reported.
+                params = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+                reconciled = self.role() == "owner" and \
+                    str(params.get("reconciled", "")).lower() in ("1", "true", "yes")
+                labels = events.metric_labels(reconciled=reconciled)
                 return self.send_json(200, {"leads": len(leads), "qualified": len(qualified),
                     "bookings": len(booked), "revenue": revenue, "spend": spend,
                     "cost_per_lead": round(spend/len(qualified),2) if qualified and spend else None,
                     "cost_per_booking": round(spend/len(booked),2) if booked and spend else None,
-                    "saving_target_per_customer": 300})
+                    "saving_target_per_customer": 300,
+                    "reconciled": reconciled,
+                    "source_of_truth": labels,
+                    "labels": {k: v["label"] for k, v in labels.items()},
+                    "label_definitions": events.SOURCE_OF_TRUTH_LABELS})
 
             if path == "/notifications" and method == "GET":
                 if not self.need("notifications"): return
