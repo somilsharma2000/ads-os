@@ -147,10 +147,11 @@ class ScreenshotDefectFixes(unittest.TestCase):
         self.assertIn('aria-label="Search leads"', HTML)
     def test_no_dashed_placeholders(self):
         self.assertNotIn("dashed", HTML)
-    def test_sidebar_filled_with_live_snapshot(self):
+    def test_sidebar_no_duplicate_snapshot(self):
         for kid in ("side-spend", "side-leads", "side-book"):
-            self.assertIn(f'id="{kid}"', HTML)
-            self.assertIn(f'$("{kid}").textContent', HTML)
+            self.assertNotIn(f'id="{kid}"', HTML)
+        self.assertIn('class="side-add"', HTML)
+
     def test_status_copy_once(self):
         self.assertEqual(HTML.count("Live Ads not connected"), 1)
         self.assertNotIn("k-source", HTML)
@@ -171,7 +172,7 @@ class DeepVisualAudit31Dec(unittest.TestCase):
             self.assertIn(needle, HTML, needle)
         self.assertNotIn("M4 19V6M4 6l16-2v13", HTML)
     def test_reference_visuals_and_donut(self):
-        for needle in ('class="hero-art"', 'class="hero-plant"', 'class="crown"', 'class="star"', 'conic-gradient', 'class="callbtn"', 'Hi, Owner!'):
+        for needle in ('conic-gradient', 'class="callbtn"', 'Hi, Owner!'):
             self.assertIn(needle, HTML, needle)
     def test_no_visible_sidebar_scrollbar_and_compact_button(self):
         self.assertIn("aside.side::-webkit-scrollbar{display:none}", HTML)
@@ -192,14 +193,26 @@ class MonochromeGlassReference(unittest.TestCase):
                        ".topbar h1{font-size:36px", "repeating-radial-gradient",
                        ".kpi .tile{width:44px;height:44px;border-radius:50%;background:#0a0a0a"):
             self.assertIn(needle, HTML, needle)
-    def test_segmented_control_real(self):
-        for v in ("home", "leads", "reports"):
-            self.assertIn(f'data-seg="{v}"', HTML)
-            self.assertIn(f"onclick=\"goTab('{v}')\"", HTML)
-        self.assertIn("[data-seg]", HTML)
+    def test_no_duplicate_segmented_nav(self):
+        self.assertNotIn('data-seg=', HTML)
+        self.assertNotIn('class="seg"', HTML)
+
     def test_sparkline_real_data(self):
         self.assertIn('id="spark"', HTML)
         self.assertIn("Leads in the last 7 days", HTML)
         self.assertIn("conic-gradient(#111111", HTML)
     def test_contrast_secondary_text(self):
         self.assertIn("--mut:#4b4b4b", HTML)
+
+class FrontendEngineerPolish(unittest.TestCase):
+    def test_hero_kpi_only_on_overview(self):
+        home=HTML.index('id="view-home"'); hero=HTML.index('class="hero"'); leads=HTML.index('id="view-leads"')
+        self.assertTrue(home<hero<leads)
+    def test_a11y_targets_focus_forms(self):
+        for n in ("body{font-size:16px","button.small{min-height:44px",".chip{min-height:44px",
+                  ".hero :focus-visible","onsubmit=\"event.preventDefault();addLead()\"",
+                  "Enter a valid 10-digit mobile number","Pending approvals, "):
+            self.assertIn(n,HTML,n)
+    def test_no_useless_duplicate_chrome(self):
+        for gone in ('class="profile"','class="today"','class="hero-art"','data-seg='):
+            self.assertNotIn(gone,HTML)

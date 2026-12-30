@@ -36,3 +36,8 @@ buttons, charts, trends, or numbers.
   a real-device screenshot in this build (no browser in builder). Owner
   phone/laptop visual check still needed.
 - Live Google/Meta data not connected; spend is manual entry.
+
+## Frontend engineer polish (31 Dec)
+Skills applied: frontend_design (boldness in hero only, plain copy), ui_ux_pro_max_design (44px targets, 16px base, contrast, focus), unslop_gate (removed duplicate nav/chrome, caps/middot tells, identical-card emphasis). No skill scripts run — rules applied manually, honestly.
+Fixes: hero+KPIs only on Overview (~500px reclaimed on other tabs), duplicate segmented nav/profile/date/sidebar snapshot removed, compact spacing/KPI, focus ring visible on black, real forms (Enter submits), phone validation, bell count announced, input borders >=3:1, no card hover lift, fade-only motion, 1150px breakpoint, phone title 28px.
+NOT VERIFIED: real-device screenshot 1280/390 in this environment.

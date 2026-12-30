@@ -389,6 +389,69 @@ button::after{display:none}
 .hero::after{content:"";position:absolute;right:-46px;top:-64px;width:190px;height:190px;border-radius:50%;
 border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,255,255,.20);pointer-events:none}
 .hero>*{position:relative;z-index:1}
+
+/* Frontend engineer polish: audit fixes, boldness in hero only */
+body{font-size:16px;line-height:1.5}
+.shell{gap:16px;padding:14px;margin:12px auto;border-radius:32px}
+aside.side{padding:18px 14px;border-radius:24px;scrollbar-width:thin}
+.side-label,.kpi span,.score small{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
+.side-add{width:100%;margin-top:14px}
+.side-status{margin-top:12px;background:#f1f1f1;color:#111;box-shadow:none}
+.side-status p{color:#4b4b4b}
+.topbar{margin-bottom:12px;flex-wrap:wrap}
+.topbar h1{font-size:32px}
+.searchpill{flex:0 1 340px}
+.searchpill svg{left:6px;width:34px;height:34px;padding:9px;background:#eee;stroke:#111;box-shadow:none}
+.searchpill input{padding-left:50px;box-shadow:none;border:1.5px solid #8a8a8a;font-size:16px}
+.bell{background:#fff;color:#111;box-shadow:none;border:1.5px solid #8a8a8a}
+.hero{padding:20px 24px;margin-bottom:14px;border-radius:24px}
+.hero::after{display:none}.hero h2{font-size:20px}.hero .hero-num b{font-size:32px}
+.kpis{grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.kpi{min-height:108px;padding:16px;border-radius:20px;box-shadow:none;border:1px solid rgba(0,0,0,.10)}
+.kpi:first-child{background:#ececec!important}
+.kpi .tile{width:36px;height:36px;background:#e7e7e7;box-shadow:none}
+.kpi .tile svg{stroke:#111;width:18px;height:18px}
+.kpi span{margin-top:10px;color:#4b4b4b}.kpi b{font-size:28px}.kpi .sub{font-size:12.5px}
+.duo{gap:12px;margin-bottom:12px;align-items:start}
+.card{padding:18px;border-radius:20px;margin-bottom:12px;box-shadow:none;border:1px solid rgba(0,0,0,.10)}
+.card h2{font-size:16px}.section-title{display:none}
+.banner{background:rgba(255,255,255,.88);color:#222;border-radius:20px;padding:16px 20px;box-shadow:none;border:1px solid rgba(0,0,0,.10)}
+.banner b{color:#111}.banner button{background:#111;color:#fff}
+button{box-shadow:0 6px 14px rgba(0,0,0,.18);min-height:44px}
+button.small{min-height:44px}.chip{min-height:44px;padding:10px 16px}
+.icon-btn{flex-basis:44px;width:44px;min-height:44px}.callbtn{flex-basis:44px;width:44px;height:44px}
+.editbox summary{min-height:44px}
+input,select,textarea{font-size:16px;border:1.5px solid #8a8a8a}
+button.ghost,.chip{box-shadow:inset 0 0 0 1.5px #8a8a8a}
+.bar,.insight-track{background:#c9c9c9;box-shadow:inset 0 0 0 1px #8a8a8a}
+.bar-ticks,.foot,.profile span{font-size:12px}
+.spark text{font-size:12px}
+:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 5px #fff}
+.hero :focus-visible,.banner :focus-visible{outline-color:#fff;box-shadow:0 0 0 5px #000}
+main:focus-visible,#leadlist:focus,#applist:focus{outline:3px solid #000;outline-offset:3px}
+.hero,.kpis .kpi,.duo .card,.banner{animation:none}
+.kpi:hover,.card:hover{transform:none;box-shadow:none}
+button:hover{transform:none}
+.view.active{animation:fadeOnly .2s ease both}
+@keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+.empty{padding:16px;text-align:left;border-radius:16px}
+.donut{width:104px;height:104px;flex-basis:104px}.donut::after{inset:22px;font-size:18px}
+.lead{padding:12px 14px;border-radius:16px;margin-bottom:8px}
+@media(max-width:1150px){.kpis{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr}}
+@media(max-width:900px){.topbar h1{font-size:28px}.hero{padding:18px}
+ .kpi{min-height:100px;padding:14px}.kpi b{font-size:24px}.card{padding:16px;border-radius:18px}
+ nav button{font-size:12px;min-height:56px}}
+
+/* QA P1 fixes */
+.side-add{margin-top:auto}
+.section-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){
+ .shell{margin:0;border-radius:0;padding:12px}
+ aside.side{padding:8px}
+ .side-add,.side-status{display:none}
+ .searchpill{flex:1 1 100%}
+ nav button{font-size:11px;min-height:56px;padding:6px 1px}
+}
 </style>
 </head>
 <body>
@@ -406,34 +469,22 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <button type="button" role="tab" id="tab-more" data-view="more" aria-selected="false" aria-controls="view-more" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 1 0 5 5L9 22l-5-5L14 7z"/></svg>Tools</button>
 <button type="button" role="tab" id="tab-integrations" data-view="integrations" aria-selected="false" aria-controls="view-integrations" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 10.5L15.5 7.5M8.5 13.5l7 3"/></svg>Integrations</button>
 </nav>
-<div class="side-today"><b>Today</b>
-<div class="row"><span>Spend</span><b id="side-spend">₹0</b></div>
-<div class="row"><span>Good leads</span><b id="side-leads">0</b></div>
-<div class="row"><span>Bookings</span><b id="side-book">0</b></div>
-<button type="button" class="side-add" onclick="focusLeadForm()">Add lead</button></div>
-<div class="side-status"><svg class="crown" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l20 7v18c0 15-8 25-20 31C20 54 12 44 12 29V11z" fill="#c9d6e2"/><path d="M22 32l7 7 13-14" fill="none" stroke="#176b74" stroke-width="5" stroke-linecap="round"/></svg><b><span class="dot" aria-hidden="true"></span>Manual mode</b>
+<button type="button" class="side-add" onclick="focusLeadForm()">Add lead</button>
+<div class="side-status"><b><span class="dot" aria-hidden="true"></span>Manual mode</b>
 <p>Live Ads not connected. Numbers here are entered by you.</p></div>
 </aside>
 <div class="content">
 <div class="topbar">
-<div><h1 id="page-title">Overview</h1><div class="sub">Spend · Leads · Bookings</div></div>
+<div><h1 id="page-title">Overview</h1><div class="sub">Spend, leads and bookings for <span id="today-date">today</span></div></div>
 <div class="searchpill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
 <input id="topsearch" type="search" aria-label="Search leads" placeholder="Search leads by name or number" autocomplete="off"></div>
-<button type="button" class="bell" aria-label="Pending approvals" onclick="goTab('approvals')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16zM10 21a2 2 0 0 0 4 0"/></svg><span class="nav-badge" id="bell-badge" style="position:absolute;top:-4px;right:-4px;margin:0"></span></button><div class="today"><b id="today-label">Today</b><span id="today-date"></span></div>
-<div class="profile"><div class="avatar" aria-hidden="true">O</div><div><b>Owner</b><span>Ads OS</span></div></div>
-</div>
-<div class="seg" role="group" aria-label="Quick views">
-<button type="button" data-seg="home" aria-pressed="true" onclick="goTab('home')">Overview</button>
-<button type="button" data-seg="leads" aria-pressed="false" onclick="goTab('leads')">Leads</button>
-<button type="button" data-seg="reports" aria-pressed="false" onclick="goTab('reports')">Reports</button>
-</div>
+<button type="button" class="bell" id="bell" aria-label="Pending approvals" onclick="goTab('approvals')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16zM10 21a2 2 0 0 0 4 0"/></svg><span class="nav-badge" id="bell-badge" style="position:absolute;top:-4px;right:-4px;margin:0"></span></button></div>
 <main id="main" tabindex="-1">
+<section class="view active" id="view-home" role="tabpanel" tabindex="0" aria-labelledby="tab-home">
 <div class="hero">
-<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 120 110"><ellipse cx="60" cy="104" rx="42" ry="7" fill="rgba(0,0,0,.3)"/><path d="M28 108c2-24 14-34 32-34s30 10 32 34z" fill="#2e4356"/><circle cx="60" cy="48" r="27" fill="#e8b48f"/><path d="M33 46c0-20 12-30 27-30s27 10 27 30c-6-12-14-16-27-16s-21 4-27 16z" fill="#26313d"/><circle cx="94" cy="26" r="13" fill="#2a9d8f"/><path d="M87 30l5-6 4 4 6-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M48 58q12 9 24 0" fill="none" stroke="#8a5a3b" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="2.6" fill="#26313d"/><circle cx="70" cy="50" r="2.6" fill="#26313d"/></svg></div>
 <div><h2 id="hero-title">Today at a glance</h2>
-<p id="hero-text">0 good leads · 0 bookings · ₹0 received.</p><button type="button" class="hero-btn" onclick="focusLeadForm()">Add lead</button></div>
+<p id="hero-text">0 good leads today. 0 bookings, ₹0 received.</p><button type="button" class="hero-btn" onclick="focusLeadForm()">Add lead</button></div>
 <div class="hero-num"><b id="hero-num">₹0</b><span id="hero-num-label">spend today</span><span class="spark" id="spark" role="img" aria-label="Leads in the last 7 days"></span></div>
-<div class="hero-plant" aria-hidden="true"><svg viewBox="0 0 80 100"><path d="M40 58C40 34 30 22 14 14c2 20 10 34 26 44zM40 58c0-28 8-42 26-52-1 24-9 40-26 52zM40 58c-2-22 2-36 12-48 6 18 2 36-12 48z" fill="#4e8d6a"/><path d="M18 60h44l-5 34a6 6 0 0 1-6 5H29a6 6 0 0 1-6-5z" fill="#5b7186"/><rect x="14" y="54" width="52" height="10" rx="5" fill="#71879c"/></svg></div>
 </div>
 <div class="kpis" role="region" aria-label="Today's key numbers">
 <div class="kpi"><div class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 7h6M9 10h6M9 7c4 0 4 6 0 6l5 4"/></svg></div><span>Spend today</span><b id="k-spend">₹0</b><div class="sub" id="k-cap"></div></div>
@@ -442,7 +493,6 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <div class="kpi"><div class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg></div><span>Cost / booking</span><b id="k-cpb">—</b><div class="sub" id="k-cpb-sub">After first booking</div></div>
 </div>
 
-<section class="view active" id="view-home" role="tabpanel" tabindex="0" aria-labelledby="tab-home">
 <div class="notice" id="sample-notice" hidden>
 <p><b>Sample data — not real.</b> Clear it before real use.</p>
 <button type="button" class="small" onclick="clearAll()">Clear sample</button>
@@ -458,17 +508,17 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 </div>
 <div class="card">
 <h2>Budget</h2>
-<p class="hint">Watch at 70% · Alert at 90% · Stop at cap.</p>
+<p class="hint">Alert at 90% of cap. Stop at cap.</p>
 <div class="bar" id="budgetbar-wrap" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="budgetbar"></i></div>
 <div class="bar-ticks" aria-hidden="true"><span>0</span><span style="left:70%">70% watch</span><span style="left:90%">90% alert</span><span>Cap</span></div>
 <p class="msg" id="budgetmsg"></p>
-<details class="editbox" id="budget-edit"><summary>Edit spend</summary>
+<details class="editbox" id="budget-edit"><summary>Edit spend</summary><form onsubmit="event.preventDefault();saveBudget()">
 <div class="grid" style="margin-top:14px">
 <div class="field"><label for="spend">Spend today (₹)</label><input id="spend" oninput="this.dataset.dirty=1" aria-describedby="budgeterr" type="number" min="0" step="1" inputmode="numeric" autocomplete="off"></div>
 <div class="field"><label for="cap">Daily cap (₹)</label><input id="cap" oninput="this.dataset.dirty=1" aria-describedby="budgeterr" type="number" min="1" step="1" inputmode="numeric" autocomplete="off"><p class="help">Keep budget below cap — Google can spend up to 2× in a day.</p></div>
 </div>
 <p class="err" id="budgeterr" role="alert"></p>
-<button type="button" class="primary" onclick="saveBudget()">Save</button>
+<button type="submit" class="primary">Save</button></form>
 </details>
 </div></div>
 <div class="duo">
@@ -480,7 +530,7 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <div id="recent"></div>
 <button type="button" class="ghost primary" onclick="goTab('leads')">Open all leads</button></div>
 </div>
-<div class="banner"><div class="star" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4l8 17 18 2-13 13 3 18-16-9-16 9 3-18L6 23l18-2z" fill="#d7e4ee"/><circle cx="26" cy="30" r="2.4" fill="#33495e"/><circle cx="38" cy="30" r="2.4" fill="#33495e"/><path d="M25 38q7 6 14 0" fill="none" stroke="#33495e" stroke-width="3" stroke-linecap="round"/></svg></div><div style="flex:1"><b>Money last.</b> No ad change goes live without owner approval.</div>
+<div class="banner"><div style="flex:1"><b>Money last.</b> No ad change goes live without owner approval.</div>
 <button type="button" onclick="goTab('approvals')">Review approvals</button></div>
 </section>
 
@@ -488,31 +538,32 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <div class="field searchbox"><label for="leadsearch">Search leads</label><input id="leadsearch" type="search" placeholder="Name or number" autocomplete="off" oninput="render()"></div>
 <div class="card">
 <h2>New lead</h2>
-<p class="hint">Name, number, 4 questions. Score is automatic. Call hot leads first.</p>
+<form onsubmit="event.preventDefault();addLead()">
+<p class="hint">Name or mobile, one is required. Score is automatic. Call hot leads first.</p>
 <div class="grid">
-<div class="field"><label for="lname">Name</label><input id="lname" aria-describedby="leaderr" autocomplete="off" placeholder="Customer name"></div>
-<div class="field"><label for="lphone">Mobile</label><input id="lphone" type="tel" inputmode="tel" autocomplete="off" placeholder="10-digit number"></div>
+<div class="field"><label for="lname">Name</label><input id="lname" aria-describedby="leaderr" autocomplete="name" placeholder="Customer name"></div>
+<div class="field"><label for="lphone">Mobile</label><input id="lphone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="leaderr" placeholder="10-digit number"></div>
 <div class="field"><label for="lservice">Service match?</label><select id="lservice"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
 <div class="field"><label for="lprice">Price accepted?</label><select id="lprice"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
 <div class="field"><label for="larea">Area match?</label><select id="larea"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
 <div class="field"><label for="ltime">Time ready?</label><select id="ltime"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></div>
 <div class="field"><label for="lbooked">Booked?</label><select id="lbooked"><option value="no">No</option><option value="yes">Yes</option></select></div>
-<div class="field"><label for="lmoney">Amount received (₹)</label><input id="lmoney" type="number" min="0" step="1" inputmode="numeric" value="0"><p class="help">Only money actually received.</p></div>
+<div class="field"><label for="lmoney">Amount received (₹)</label><input id="lmoney" aria-describedby="leaderr" type="number" min="0" step="1" inputmode="numeric" value="0"><p class="help">Only money actually received.</p></div>
 </div>
 <div class="field" style="margin-top:12px"><label for="lnotes">Note</label><input id="lnotes" autocomplete="off" placeholder="What did the customer say?"></div>
 <p class="err" id="leaderr" role="alert"></p>
-<button type="button" class="primary" onclick="addLead()">Add lead</button>
-</div>
+<button type="submit" class="primary">Add lead</button>
+</form></div>
 <div class="card"><h2>Leads</h2><p class="hint">Sorted by score — hot first.</p><div id="leadlist"></div></div>
 </section>
 
 <section class="view" id="view-approvals" role="tabpanel" tabindex="0" aria-labelledby="tab-approvals" hidden>
 <div class="card">
 <h2>Approval</h2>
-<p class="hint">Record only — nothing is sent or applied automatically. Apply the change manually after approval.</p>
-<div class="field"><label for="aprop">Proposed change</label><input id="aprop" aria-describedby="apperr" autocomplete="off" placeholder="e.g. Add negative keyword 'job'"></div>
+<p class="hint">Record only. Nothing is sent or applied automatically. Apply the change manually after approval.</p>
+<form onsubmit="event.preventDefault();addApproval()"><div class="field"><label for="aprop">Proposed change</label><input id="aprop" aria-describedby="apperr" autocomplete="off" placeholder="e.g. Add negative keyword 'job'"></div>
 <p class="err" id="apperr" role="alert"></p>
-<button type="button" class="primary" onclick="addApproval()">Request approval</button>
+<button type="submit" class="primary">Request approval</button></form>
 <div id="applist" style="margin-top:8px"></div>
 </div>
 </section>
@@ -520,7 +571,7 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <section class="view" id="view-more" role="tabpanel" tabindex="0" aria-labelledby="tab-more" hidden>
 <h2 class="section-title">Tools</h2>
 <div class="card">
-<h2>Competitors</h2>
+<h2>Competitors</h2><form onsubmit="event.preventDefault();addCompetitor()">
 <p class="hint">Save a snapshot. Changes show here.</p>
 <div class="grid">
 <div class="field"><label for="cname">Name</label><input id="cname" aria-describedby="comperr" autocomplete="off"></div>
@@ -529,7 +580,7 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <div class="field"><label for="creviews">Reviews</label><input id="creviews" aria-describedby="comperr" type="number" min="0" inputmode="numeric"></div>
 </div>
 <p class="err" id="comperr" role="alert"></p>
-<button type="button" class="primary" onclick="addCompetitor()">Save snapshot</button>
+<button type="submit" class="primary">Save snapshot</button></form>
 <div id="compfeed"></div>
 </div>
 <div class="card">
@@ -540,7 +591,7 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <p class="msg" id="negmsg" aria-live="polite"></p>
 </div>
 <div class="card">
-<h2>Pause this keyword?</h2>
+<h2>Pause this keyword?</h2><form onsubmit="event.preventDefault();killCheck()">
 <p class="hint">Decision from spend and leads.</p>
 <div class="grid">
 <div class="field"><label for="kspend">Keyword spend (₹)</label><input id="kspend" type="number" min="0" inputmode="numeric"></div>
@@ -548,7 +599,7 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <div class="field"><label for="kclicks">Clicks</label><input id="kclicks" type="number" min="0" inputmode="numeric" value="0"></div>
 <div class="field"><label for="ktarget">Target cost / lead (₹)</label><input id="ktarget" type="number" min="1" inputmode="numeric" value="300"></div>
 </div>
-<button type="button" class="primary" onclick="killCheck()">Get decision</button>
+<button type="submit" class="primary">Get decision</button></form>
 <p class="msg" id="killmsg" aria-live="polite"></p>
 </div>
 <div class="card">
@@ -585,11 +636,11 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 <h2>Connections</h2>
 <p class="hint">Planned connections — none connected yet. Live status shows only after backend verification.</p>
 <div id="connlist"></div>
-<div class="grid" style="margin-top:14px">
+<form onsubmit="event.preventDefault();checkConnections()"><div class="grid" style="margin-top:14px">
 <div class="field"><label for="backendurl">Backend URL</label><input id="backendurl" type="url" placeholder="http://127.0.0.1:8787" autocomplete="off"></div>
 <div class="field"><label for="backendtoken">Backend token (owner/staff)</label><input id="backendtoken" type="password" autocomplete="off"><p class="help">Token stays in this tab session only.</p></div>
 </div>
-<button type="button" class="ghost primary" onclick="checkConnections()">Check status</button>
+<button type="submit" class="ghost primary">Check status</button></form>
 <div class="syncbar">
 <button type="button" id="syncbtn" onclick="syncLeads()">Sync leads</button>
 <button type="button" class="ghost" onclick="clearBackendToken()">Clear token</button>
@@ -602,7 +653,7 @@ border:26px solid rgba(255,255,255,.14);box-shadow:-118px 54px 0 -62px rgba(255,
 </div>
 </section>
 
-<p class="foot">Private tool · No password or payment is asked here. If your browser shows a warning, a Safe Browsing review is pending on this subdomain.</p>
+<p class="foot">Private tool. No password or payment is asked here. If your browser shows a warning, a Safe Browsing review is pending on this subdomain.</p>
 </main>
 </div>
 </div>
@@ -652,25 +703,26 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 let toastTimer;
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),6000)}
 function save(msg){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Could not save. Browser storage may be full.");return}
  render();if(msg)toast(msg)}
 /* Tabs */
 const tabs=[...document.querySelectorAll("nav button")];
 const TITLES={home:"Overview",leads:"Leads",approvals:"Approvals",reports:"Reports",more:"Tools",integrations:"Integrations"};
 function selectTab(b,focus){
- const pt=$("page-title");if(pt)pt.textContent=TITLES[b.dataset.view]||"Overview";document.querySelectorAll("[data-seg]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.seg===b.dataset.view)));
+ const pt=$("page-title");if(pt)pt.textContent=TITLES[b.dataset.view]||"Overview";
  tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",String(on));x.tabIndex=on?0:-1});
  document.querySelectorAll(".view").forEach(v=>{const on=v.id==="view-"+b.dataset.view;v.classList.toggle("active",on);v.hidden=!on});
- window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});if(focus)b.focus();
+ window.scrollTo({top:0,behavior:"auto"});if(focus)b.focus();
 }
 tabs.forEach((b,i)=>{
  b.addEventListener("click",()=>selectTab(b,false));
  b.addEventListener("keydown",e=>{
-  if(e.key==="ArrowRight"||e.key==="ArrowDown")selectTab(tabs[(i+1)%tabs.length],true);
-  if(e.key==="ArrowLeft"||e.key==="ArrowUp")selectTab(tabs[(i-1+tabs.length)%tabs.length],true);
-  if(e.key==="Home")selectTab(tabs[0],true);
-  if(e.key==="End")selectTab(tabs[tabs.length-1],true);
+  const k=e.key;let n=null;
+  if(k==="ArrowRight"||k==="ArrowDown")n=(i+1)%tabs.length;
+  else if(k==="ArrowLeft"||k==="ArrowUp")n=(i-1+tabs.length)%tabs.length;
+  else if(k==="Home")n=0;else if(k==="End")n=tabs.length-1;
+  if(n!==null){e.preventDefault();selectTab(tabs[n],true)}
  });
 });
 function budgetAlerts(spend,cap){
@@ -714,7 +766,10 @@ function addLead(){
  if(S.sample){toast("Clear sample data first.");return}
  const err=$("leaderr"),name=$("lname").value.trim(),phone=$("lphone").value.trim();
  if(!name&&!phone)return fieldError($("lname"),err,"Enter a name or a mobile number.");
- clearError($("lname"),err);
+ let ph=phone.replace(/\D/g,"");if(ph.startsWith("0091"))ph=ph.slice(4);else if(ph.startsWith("91")&&ph.length===12)ph=ph.slice(2);else if(ph.startsWith("0")&&ph.length===11)ph=ph.slice(1);
+ if(phone&&!(ph.length===10&&"6789".includes(ph[0])))return fieldError($("lphone"),err,"Enter a valid 10-digit mobile number.");
+ if($("lbooked").value!=="yes"&&(+$("lmoney").value||0)>0)return fieldError($("lmoney"),err,"Amount is set but Booked is No. Fix one of them.");
+ ["lname","lphone","lmoney"].forEach(id=>clearError($(id),err));
  const booked=$("lbooked").value==="yes";
  const l={name:name||"(no name)",phone,service:$("lservice").value,price:$("lprice").value,
   area:$("larea").value,time:$("ltime").value,booked,
@@ -1021,7 +1076,7 @@ function render(){
  $("k-spend").textContent=stale?inr(S.spend)+" *":inr(S.spend);
  $("k-cap").textContent="Cap "+inr(S.cap)+" · "+(S.spend>S.cap?inr(S.spend-S.cap)+" over cap":inr(S.cap-S.spend)+" left")+(stale?" · old date":"");
  $("k-leads").textContent=qual;
- $("k-leads-sub").textContent=todayLeads.length+" today · "+S.leads.length+" total";
+ $("k-leads-sub").textContent=todayLeads.length+" today, "+S.leads.length+" total";
  $("k-book").textContent=book.length;
  $("k-rev").textContent=inr(rev)+" received";
  const cpbOk=!stale&&book.length&&S.spend;
@@ -1048,7 +1103,7 @@ function render(){
  }).join(""):(S.leads.length?'<p class="empty">No lead matches your search.</p>'
   :'<div class="empty"><p>No leads yet.</p><button type="button" class="primary" onclick="focusLeadForm()">Add lead</button></div>');
  const pending=S.approvals.filter(a=>a.status==="PENDING").length;
- const badge=$("approval-badge");badge.textContent=pending;badge.classList.toggle("show",pending>0);const bb=$("bell-badge");if(bb){bb.textContent=pending;bb.classList.toggle("show",pending>0);}
+ const badge=$("approval-badge");badge.textContent=pending;badge.classList.toggle("show",pending>0);const bb=$("bell-badge");if(bb){bb.textContent=pending;bb.classList.toggle("show",pending>0);bb.setAttribute("aria-hidden","true");const bellEl=$("bell");if(bellEl)bellEl.setAttribute("aria-label","Pending approvals, "+pending+" pending");}
  badge.setAttribute("aria-hidden","true");
  $("tab-approvals").setAttribute("aria-label",pending?"Approvals, "+pending+" pending":"Approvals");
  $("applist").innerHTML=S.approvals.length?S.approvals.map((a,i)=>
@@ -1062,14 +1117,14 @@ function render(){
   coldN=todayLeads.filter(l=>(l.score||0)<45).length,
   maxN=Math.max(1,todayLeads.length);
  const tot=Math.max(1,todayLeads.length),hp=Math.floor(100*hotN/tot),wp=Math.min(100-hp,Math.floor(100*warmN/tot));
- const insightHtml=todayLeads.length?'<div class="donut-wrap"><div class="donut" data-total="'+todayLeads.length+'" role="img" aria-label="Hot '+hotN+', warm '+warmN+', cold '+coldN+'" style="background:conic-gradient(#111111 0 '+hp+'%,#8a8a8a '+hp+'% '+(hp+wp)+'%,#d4d4d4 '+(hp+wp)+'% 100%)"></div><div class="donut-legend">'+
-  [["Hot",hotN,"#111111"],["Warm",warmN,"#8a8a8a"],["Cold",coldN,"#c9c9c9"]]
+ const insightHtml=todayLeads.length?'<div class="donut-wrap"><div class="donut" data-total="'+todayLeads.length+'" role="img" aria-label="Hot '+hotN+', warm '+warmN+', cold '+coldN+'" style="background:conic-gradient(#111111 0 '+hp+'%,#555555 '+hp+'% '+(hp+wp)+'%,#b5b5b5 '+(hp+wp)+'% 100%)"></div><div class="donut-legend">'+
+  [["Hot",hotN,"#111111"],["Warm",warmN,"#8a8a8a"],["Cold",coldN,"#767676"]]
   .map(r=>'<div class="insight-row"><span class="dotc" style="background:'+r[2]+'"></span><span>'+r[0]+' leads</span><b>'+r[1]+"</b></div>").join("")+"</div></div>"
   :'<p class="empty">Lead quality will show here after the first lead today.</p>';
  $("insight").innerHTML=insightHtml;
  $("insight-report").innerHTML=insightHtml;
  $("hero-num").textContent=stale?inr(S.spend)+" *":inr(S.spend);
- $("hero-num-label").textContent="spend today · cap "+inr(S.cap);
+ $("hero-num-label").textContent="spend today, cap "+inr(S.cap);
  {const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-(6-k));
    return S.leads.filter(l=>{if(!l.at)return false;const x=new Date(l.at);
    return !isNaN(x)&&x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&x.getDate()===d.getDate()}).length});
@@ -1078,8 +1133,8 @@ function render(){
    days.map((v,k)=>'<circle cx="'+(k*22)+'" cy="'+(34-28*v/mx)+'" r="2.4"/>').join("")+
    '<text x="0" y="43">7d leads</text><text x="112" y="43">'+days.reduce((a,v)=>a+v,0)+'</text></svg>';
   $("spark").setAttribute("aria-label","Leads in the last 7 days: "+days.join(", "));}
- $("hero-text").textContent=qual+" good leads · "+book.length+" bookings · "+inr(rev)+" received.";
- $("side-spend").textContent=inr(S.spend);$("side-leads").textContent=qual;$("side-book").textContent=book.length; const recent=[...S.leads].sort((a,b2)=>String(b2.at||"").localeCompare(String(a.at||""))).slice(0,4);
+ $("hero-text").textContent=qual+" good leads today. "+book.length+" bookings, "+inr(rev)+" received.";
+ const recent=[...S.leads].sort((a,b2)=>String(b2.at||"").localeCompare(String(a.at||""))).slice(0,4);
  $("recent").innerHTML=recent.length?recent.map(l=>{
   const st=["hot","warm","cold"].includes(l.stage)?l.stage:"cold";
   const tel=String(l.phone||"").replace(/[^0-9]/g,"");
