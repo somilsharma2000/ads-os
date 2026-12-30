@@ -99,3 +99,30 @@ class ButtonHarness(unittest.TestCase):
             capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("0 FAIL", r.stdout)
+
+
+class LaptopFirstPremium(unittest.TestCase):
+    def test_sidebar_six_sections(self):
+        for v in ("home", "leads", "approvals", "reports", "more", "integrations"):
+            self.assertIn(f'data-view="{v}"', HTML)
+            self.assertIn(f'id="view-{v}"', HTML)
+        self.assertIn('class="side"', HTML)
+        self.assertIn("grid-template-columns:264px 1fr", HTML)
+
+    def test_topbar_search_and_hero(self):
+        for kid in ("topsearch", "hero-num", "insight", "recent", "report-detail"):
+            self.assertIn(f'id="{kid}"', HTML)
+
+    def test_phone_separate_design(self):
+        self.assertIn("@media(max-width:900px)", HTML)
+        self.assertIn("position:fixed;left:0;right:0;bottom:0", HTML)
+
+    def test_no_fake_chart_or_trend(self):
+        for gone in ("canvas", "chart.js", "▲", "▼", "+12%", "vs last"):
+            self.assertNotIn(gone, HTML)
+
+
+class SampleDataGuard(unittest.TestCase):
+    def test_sample_never_relabelled_real(self):
+        self.assertNotIn("S.sample=false", HTML)
+        self.assertIn("Clear sample data first", HTML)

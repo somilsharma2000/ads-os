@@ -10,8 +10,8 @@ const els={};const get=id=>els[id]||(els[id]=el(id));
 get("cap").value="5000";get("spend").value="0";
 ["lservice","lprice","larea","ltime"].forEach(id=>get(id).value="unknown");
 get("lbooked").value="no";get("lmoney").value="0";get("ktarget").value="300";
-const tabs=["home","leads","approvals","more"].map(v=>{const t=el("tab-"+v);t.dataset.view=v;return t});
-const views=["home","leads","approvals","more"].map(v=>el("view-"+v));
+const tabs=["home","leads","approvals","reports","more","integrations"].map(v=>{const t=el("tab-"+v);t.dataset.view=v;return t});
+const views=["home","leads","approvals","reports","more","integrations"].map(v=>el("view-"+v));
 const store={};
 const ctx={console,setTimeout,clearTimeout,AbortController,URL,Blob:class{},
  document:{getElementById:get,activeElement:null,createElement:()=>el("a"),
