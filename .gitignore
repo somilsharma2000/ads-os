@@ -7,3 +7,6 @@ data/
 __pycache__/
 .DS_Store
 !sample-data/*.csv
+
+data/*.db
+*.db
