@@ -128,3 +128,27 @@ This audit was re-measured part by part, then rechecked for its own errors
 8. Header: search flexes, date pill, profile separated.
 9. Buttons consistent height (42px, small 40px), glossy teal pills.
 10. Tests pass; data key unchanged; phone bottom-bar design intact.
+
+## Deep visual audit 31 Dec 2026 (user reference 543x796 + owner screenshot)
+Reference measured: outer margin ~1.5% frame; sidebar ~110/543=20% portrait (adapted 224px laptop, not stretched);
+avatar ~13% width circle + greeting; nav rows ~6% height, filled clay icons, active pale pill only;
+bottom premium card crown+teal pill; toolbar embossed title, inset search pill, bell+profile circles;
+hero character left / text centre / plant right / teal pill; KPI pastel aqua/blue/ice/lavender (sampled
+bg #a3b6c2, sidebar #3c5067, hero #44596a, KPI #548b86/#7f999f/#9ebac3/#606687), clay tile, label/number/sub;
+chart card vertical rounded bars + donut legend; list thumbnails + circular play; banner star + pill.
+Portrait->laptop adaptation: keep density/proportions, cap shell 1440px, do not stretch cards full-bleed.
+Mistakes found in ours: copied music icons (note/heart/clock/flame), no hero character/plant, no crown/star,
+letter avatar, no donut, horizontal bars only, recent leads no thumb/call circle, gold favicon off-palette,
+visible sidebar scrollbar, KPI/hero too wide-empty at 100%, approval input+button oversized full-width,
+manual card cramped, sparse header. Fixes: ads icons wallet/users/calendar/target, SVG operator+plant+crown+star,
+donut from real hot/warm/cold, thumb+call circle, compact density (14px gaps, KPI 116px, shell 1440),
+hidden scrollbar, primary button auto width, bell button to approvals, greeting.
+
+Frontend domain deconstruction: visual language (clay slate/teal/pastel), motion (card entrance stagger,
+hover lift, nav slide, button shine sweep, view rise; reduced-motion kills all), graphics/icons/illustration
+(SVG operator/plant/crown/star, ads icon set), typography (13.5 base, 22 h1, 25 KPI, tabular nums),
+color system (sampled reference palette, contrast-checked ink), spacing grid (14px gaps, 1440 shell),
+texture/shine (two-tone grain, inset highlight, glossy pills), interaction states (hover/focus-visible/
+press scale, input focus ring), transitions (view/card/bar/donut), micro-interactions (bell, call circle,
+badge), loading/empty (honest empty states, no fake skeleton data), accessibility (labels, aria, 40px+ targets),
+responsive (laptop sidebar / phone bottom bar, art hidden small), performance (single file, no external requests).

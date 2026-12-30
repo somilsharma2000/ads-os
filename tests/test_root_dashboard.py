@@ -107,7 +107,7 @@ class LaptopFirstPremium(unittest.TestCase):
             self.assertIn(f'data-view="{v}"', HTML)
             self.assertIn(f'id="view-{v}"', HTML)
         self.assertIn('class="side"', HTML)
-        self.assertIn("grid-template-columns:232px minmax(0,1fr)", HTML)
+        self.assertIn("grid-template-columns:224px minmax(0,1fr)", HTML)
 
     def test_topbar_search_and_hero(self):
         for kid in ("topsearch", "hero-num", "insight", "recent", "report-detail"):
@@ -129,9 +129,9 @@ class SampleDataGuard(unittest.TestCase):
 
 class ReferenceClayAudit(unittest.TestCase):
     def test_texture_shining_scale(self):
-        for needle in ["feTurbulence", "--clay:inset 0 1px 0", "grid-template-columns:232px minmax(0,1fr)",
+        for needle in ["feTurbulence", "--clay:inset 0 1px 0", "grid-template-columns:224px minmax(0,1fr)",
                        "font:13.5px", ".topbar h1{font-size:22px", ".kpi b{display:block;font-size:25px",
-                       'class="tile"', "border-radius:26px"]:
+                       'class="tile"', "border-radius:24px"]:
             self.assertIn(needle, HTML, needle)
         self.assertEqual(HTML.count('class="tile"'), 4)
 
@@ -139,8 +139,9 @@ class ReferenceClayAudit(unittest.TestCase):
 class ScreenshotDefectFixes(unittest.TestCase):
     """Owner laptop screenshot defects must not come back."""
     def test_full_width_no_dead_gutters(self):
-        self.assertNotIn("max-width:1440px", HTML)
-        self.assertIn(".shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;min-height:100vh;padding:18px;width:100%}", HTML)
+        # Owner screenshot 31 Dec: compact laptop density, capped shell so cards are not stretched empty
+        self.assertIn("max-width:1440px;margin:0 auto", HTML)
+        self.assertIn("gap:14px;min-height:100vh;padding:14px", HTML)
     def test_no_orphan_search_label(self):
         self.assertNotIn('<label class="skip" for="topsearch">', HTML)
         self.assertIn('aria-label="Search leads"', HTML)
@@ -157,8 +158,27 @@ class ScreenshotDefectFixes(unittest.TestCase):
         self.assertIn("--grain:url", HTML)
         self.assertIn(".11 0", HTML)
         self.assertIn("#5f9fa5", HTML)
-        self.assertIn("min-height:138px", HTML)
-        self.assertIn(".kpi .tile{width:44px;height:44px", HTML)
+        self.assertIn("min-height:116px", HTML)
+        self.assertIn(".kpi .tile{width:38px;height:38px", HTML)
     def test_budget_groove_and_ticks(self):
         self.assertIn(".bar{height:16px", HTML)
         self.assertIn("bar-ticks", HTML)
+
+
+class DeepVisualAudit31Dec(unittest.TestCase):
+    def test_ads_icons_not_music(self):
+        for needle in ('M9 7h6M9 10h6', 'M16 5a3.5 3.5', 'M9 16l2 2 4-4', '<circle cx="12" cy="12" r="5"/>'):
+            self.assertIn(needle, HTML, needle)
+        self.assertNotIn("M4 19V6M4 6l16-2v13", HTML)
+    def test_reference_visuals_and_donut(self):
+        for needle in ('class="hero-art"', 'class="hero-plant"', 'class="crown"', 'class="star"', 'conic-gradient', 'class="callbtn"', 'Hi, Owner!'):
+            self.assertIn(needle, HTML, needle)
+    def test_no_visible_sidebar_scrollbar_and_compact_button(self):
+        self.assertIn("aside.side::-webkit-scrollbar{display:none}", HTML)
+        self.assertIn("scrollbar-width:none", HTML)
+        self.assertIn("button.primary{display:inline-block;width:auto;min-width:210px", HTML)
+
+    def test_css_braces_balanced(self):
+        import re
+        css = re.search(r"<style>(.*?)</style>", HTML, re.S).group(1)
+        self.assertEqual(css.count("{"), css.count("}"))
