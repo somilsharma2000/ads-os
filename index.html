@@ -1,31 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ads OS — Local Business Ads Management</title>
-<meta name="description" content="Ads OS is a local business advertising management dashboard: budget guard, lead scoring, reporting and approval queue.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Ads OS — Paisa, Lead, Booking ek jagah</title>
+<meta name="description" content="Ads OS local business ke ad ka hisaab rakhta hai: budget cap, lead score, booking report aur approval. Ye password ya payment nahi maangta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Georgia' fill='%23d9b45c' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <style>
-:root{--gold:#d4af37;--gold2:#f0d27a;--bg:#0b0b0b;--txt:#f7f0dd;--mut:#c9bfa8}
+:root{--gold:#d9b45c;--gold2:#f0d27a;--bg:#0b0b0b;--card:#171512;--line:#3a3428;--txt:#f7f0dd;--mut:#c9bfa8}
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;background:var(--bg);color:var(--txt);margin:0;padding:48px 20px;text-align:center}
-main{max-width:600px;margin:auto}
-h1{color:var(--gold2);font-size:40px;line-height:1.15;margin:0 0 16px}
-p{margin:12px auto;max-width:56ch}
-.mut{color:var(--mut)}
-a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;background:var(--gold);color:#111;padding:14px 32px;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;margin-top:24px;transition:background .15s ease,transform .15s ease}
-a.btn:hover{background:var(--gold2)}
-a.btn:active{transform:scale(.98)}
-:focus-visible{outline:3px solid #ffd95e;outline-offset:3px;border-radius:8px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6;
+background:radial-gradient(800px 400px at 50% -100px,rgba(217,180,92,.16),transparent 60%),var(--bg);
+color:var(--txt);margin:0;padding:52px 20px calc(40px + env(safe-area-inset-bottom));text-align:center}
+main{max-width:620px;margin:auto}
+h1{color:var(--gold2);font-size:clamp(38px,10vw,52px);line-height:1.1;margin:0 0 14px;letter-spacing:.2px}
+.lead{font-size:18px;margin:0 auto;max-width:52ch}
+.mut{color:var(--mut);max-width:52ch;margin:14px auto 0}
+.features{display:grid;gap:10px;margin:28px 0 4px;text-align:left}
+@media(min-width:560px){.features{grid-template-columns:1fr 1fr}}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.feature b{display:block;color:var(--gold2);margin-bottom:3px}
+.feature span{color:var(--mut);font-size:14px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;width:100%;max-width:420px;
+background:linear-gradient(180deg,var(--gold2),var(--gold));color:#171204;padding:15px 32px;border-radius:14px;
+text-decoration:none;font-weight:800;font-size:17px;margin-top:28px;transition:filter .15s ease,transform .15s ease}
+a.btn:hover{filter:brightness(1.06)}
+a.btn:active{transform:scale(.985)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>Ads OS</h1>
-<p>A management dashboard for local business advertising: budget pacing against a daily cap, lead scoring, booking reports, an approval queue for every change, and competitor tracking.</p>
-<p class="mut">This is a private business tool. It does not ask for passwords, payments, or personal financial information.</p>
-<a class="btn" href="admin/">Open Admin Dashboard</a>
+<p class="lead">Local business ke ad ka poora hisaab — paisa kitna kharch hua, lead kitni aayi, booking kitni hui.</p>
+<div class="features" role="region" aria-label="Ads OS mein kya hai">
+<div class="feature"><b>Budget guard</b><span>Daily cap par alert, cap paar to STOP.</span></div>
+<div class="feature"><b>Lead score</b><span>Garam lead pehle, spam lead alag.</span></div>
+<div class="feature"><b>Booking report</b><span>Ek booking par kitna kharch, saaf number.</span></div>
+<div class="feature"><b>Approval</b><span>Owner ki haan bina koi change live nahi.</span></div>
+</div>
+<p class="mut">Ye private business tool hai. Ye payment ya personal financial jaankari nahi maangta. Dashboard ke andar backend jodne ke liye owner token lag sakta hai.</p>
+<a class="btn" href="admin/">Dashboard kholo</a>
 </main>
 </body>
 </html>
