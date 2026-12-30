@@ -107,7 +107,7 @@ class LaptopFirstPremium(unittest.TestCase):
             self.assertIn(f'data-view="{v}"', HTML)
             self.assertIn(f'id="view-{v}"', HTML)
         self.assertIn('class="side"', HTML)
-        self.assertIn("grid-template-columns:216px 1fr", HTML)
+        self.assertIn("grid-template-columns:232px minmax(0,1fr)", HTML)
 
     def test_topbar_search_and_hero(self):
         for kid in ("topsearch", "hero-num", "insight", "recent", "report-detail"):
@@ -129,8 +129,36 @@ class SampleDataGuard(unittest.TestCase):
 
 class ReferenceClayAudit(unittest.TestCase):
     def test_texture_shining_scale(self):
-        for needle in ["feTurbulence", "--clay:inset 0 1px 0", "grid-template-columns:216px 1fr",
-                       "font:13.5px", ".topbar h1{font-size:21px", ".kpi b{display:block;font-size:23px",
+        for needle in ["feTurbulence", "--clay:inset 0 1px 0", "grid-template-columns:232px minmax(0,1fr)",
+                       "font:13.5px", ".topbar h1{font-size:22px", ".kpi b{display:block;font-size:25px",
                        'class="tile"', "border-radius:26px"]:
             self.assertIn(needle, HTML, needle)
         self.assertEqual(HTML.count('class="tile"'), 4)
+
+
+class ScreenshotDefectFixes(unittest.TestCase):
+    """Owner laptop screenshot defects must not come back."""
+    def test_full_width_no_dead_gutters(self):
+        self.assertNotIn("max-width:1440px", HTML)
+        self.assertIn(".shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;min-height:100vh;padding:18px;width:100%}", HTML)
+    def test_no_orphan_search_label(self):
+        self.assertNotIn('<label class="skip" for="topsearch">', HTML)
+        self.assertIn('aria-label="Search leads"', HTML)
+    def test_no_dashed_placeholders(self):
+        self.assertNotIn("dashed", HTML)
+    def test_sidebar_filled_with_live_snapshot(self):
+        for kid in ("side-spend", "side-leads", "side-book"):
+            self.assertIn(f'id="{kid}"', HTML)
+            self.assertIn(f'$("{kid}").textContent', HTML)
+    def test_status_copy_once(self):
+        self.assertEqual(HTML.count("Live Ads not connected"), 1)
+        self.assertNotIn("k-source", HTML)
+    def test_visible_grain_and_richer_kpi(self):
+        self.assertIn("--grain:url", HTML)
+        self.assertIn(".11 0", HTML)
+        self.assertIn("#5f9fa5", HTML)
+        self.assertIn("min-height:138px", HTML)
+        self.assertIn(".kpi .tile{width:44px;height:44px", HTML)
+    def test_budget_groove_and_ticks(self):
+        self.assertIn(".bar{height:16px", HTML)
+        self.assertIn("bar-ticks", HTML)

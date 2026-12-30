@@ -1,50 +1,130 @@
 # Reference UI Deep Audit — Pinterest Pin (Modern Music App Dashboard)
 
-Date: 31 Dec 2026 · Image inspected directly: 736×1106 px portrait panel.
-User verdict on previous build: REJECTED — not like reference, oversized at 100% zoom, texture/shining missing. This audit is the rebuild checklist.
+Date: 31 Dec 2026 · Reference image downloaded and inspected directly: 736×1106 px.
+User verdicts so far: previous builds REJECTED — not like reference, oversized at
+100% zoom, texture/shining missing, dead side gutters, sidebar void, orphan text.
+This audit was re-measured part by part, then rechecked for its own errors
+(see "Recheck" at the end). It is the rebuild + QA checklist.
 
-## Measured proportions (from image pixels, estimated by eye + colour sampling)
-- Whole UI is ONE rounded panel floating on a textured blue-grey field; outer radius ≈28px at 736px wide (≈3.8% of width).
-- Sidebar: ≈135px / 736px = **18.3% of width**, full height, radius ≈26px, dark slate gradient sampled #2c425a (top) → #21354d / #1a293e (bottom premium card). Inner top highlight line, soft outer shadow.
-- Main area ≈81.7%: topbar, hero, 4 KPI, 2 chart cards, 2 content cards, bottom banner. Gutters ≈14–16px at 736px wide (≈2% of width), consistent everywhere.
-- Hero card: width ≈560px, height ≈175px (ratio ≈3.2:1), dark slate #3c5468–#576e7e, subtle horizontal brushed texture, radius ≈20px, shelf-like bottom edge shadow.
-- KPI cards: 4 equal, each ≈128×170px (portrait-ish 0.75:1), radius ≈20px, pastel fills sampled: aqua #64a9ae→lighter top, blue-grey #a9c3d4, icy #c3dcea with frost texture, lavender #9a9cc4. Icon tile top-left ≈40px clay square, label 13px, number ≈26px bold, sub 11px.
-- Chart/content cards: radius ≈20px, fill slightly lighter than background (#aebfca family), frosted.
-- Bottom banner: pill-ish wide card radius ≈22px, teal pill button right.
+## Part-by-part measurements (image pixels, colour sampled with PIL)
 
-## Typography scale (relative to 736px width)
-- Page heading "Dashboard" ≈27px (3.7% width), bold, white with soft emboss shadow.
-- Hero headline ≈19px, support 13px. Card titles ≈14px semibold dark slate.
-- KPI number ≈26px, label 13px medium, sub 11px.
-- Nav label 13px, icon ≈20px. Search placeholder 12px.
-- KEY LESSON: at laptop 1280px the reference density means base ≈13–14px, heading ≈21–22px, KPI number ≈23–24px — NOT 15px base / 27px heading / 32px KPI (previous build = oversized at 100%).
+### Whole panel / background
+- One rounded panel fills almost the whole frame; outer margin ≈14–18px at
+  736px wide (≈2.2%), outer radius ≈28px. The panel FILLS the screen — there
+  are no dead side gutters. Lesson: app shell must be full-width on laptop,
+  small even padding, never a centred max-width column.
+- Background sampled: #9eb2be (top) → #90a6b3 (gutter) — blue-grey, visibly
+  grainy/frosted with vignette. Grain is clearly visible at 100%, not a
+  5%-alpha whisper. Lesson: two-tone noise (light + dark) at visible alpha.
 
-## Texture / shining (the rejected gap)
-- Background: blue-grey #93a9b6–#a9bdc8 with fine grain/noise + vignette darkening at edges. Not flat.
-- Every card: top inner highlight (inset 0 1px 0 rgba(255,255,255,.65)), soft drop shadow below, slight inner bottom shade — claymorphism "puffy" edge.
-- Icon tiles & buttons: glossy gradient (light top → saturated bottom), inset highlight + drop shadow = 3D clay.
-- Sidebar nav icons embossed (light top edge), active item = pale pill #c9d8e2 with dark text + teal icon, raised shadow.
-- Search pill: inset shadow (pressed-in), pale fill #adbdca.
-- Teal buttons: pill radius, gradient #2f8f96→#1f6f7a, white text, glossy top highlight.
-- Avatar: circular, ring highlight, raised.
+### Sidebar (≈135px / 736px = 18.3% width, full height, radius ≈26px)
+- Fill sampled #30465e (top) → #1f3449 (plain mid) → #1c2d40 (bottom card).
+  Inner top highlight, soft outer shadow, slight grain.
+- Top: large circular avatar (≈86px, ring highlight, raised), greeting under it.
+- Nav: 7 items, icon ≈20px + label 13px, rows generously spaced (≈52px pitch),
+  active item = pale pill (sampled #94afbb family) with dark text + teal icon,
+  raised clay shadow. Inactive icons embossed (light top edge).
+- Bottom: darker inset premium card (crown, title, line, glossy teal pill
+  button). NO empty void — avatar + spaced nav + bottom card fill the height.
+  Lesson: 6 nav items alone leave a void; add a real "Today snapshot" card
+  (live numbers) + quick action above the status card, and space nav rows.
 
-## Palette (sampled)
-Sidebar #2c425a→#1e3049 · bg #98acb7 · card #aebfca · hero #43596b · teal #1f7a82 · aqua KPI #7fc4c2 · blue KPI #a9c3d4 · icy KPI #c3dcea · lavender KPI #a8a9d4 · ink #1d2c3c · muted #3d5266.
+### Top toolbar
+- Heading "Dashboard" ≈27px bold, white embossed (3.7% of width).
+- Search: long pale pill (sampled #899aa5), inset/pressed shadow, icon left,
+  placeholder 12px. It takes the middle space — not cramped.
+- Right: circular bell (badge) + teal profile circle, raised clay.
+  Lesson: heading left, search flexes in middle, date/profile right with air.
 
-## Adaptation rules for Ads OS (not a copy)
-- Laptop-first: sidebar 216px at 1280 (≈17%, close to 18.3%), shell padding 14px, gaps 14px, content max 1180px.
-- Compact density: base 13.5px, h1 21px, KPI 23px, card padding 16px, nav row 40px, buttons 40px pill.
-- Keep: English, minimal, no fake buttons/charts, real data only, data key adsos-v1, all views/functions.
-- Phone: separate simplified bottom-bar design (secondary).
-- Contrast: dark ink on pastel/light cards; pale text only on dark sidebar/hero.
+### Hero card (≈560×175px, ratio ≈3.2:1, radius ≈20px)
+- Dark slate sampled #475e6e–#5e7483, horizontal brushed texture, shelf-like
+  bottom edge. Headline ≈19px, support 13px, glossy teal pill CTA.
+- Lesson: compact height, one headline + one line + one number/action.
+  Do not repeat status copy that already lives elsewhere.
+
+### KPI cards (4 equal, each ≈128×170px portrait, radius ≈20px)
+- Pastel but RICH, not washed: aqua body sampled #81b3ba, lavender body
+  #727a9f, icy/blue-grey between. Top of each card lighter (gloss gradient).
+- Clay icon tile top-left ≈40px square, raised, glossy. Label 13px medium,
+  number ≈26px bold, sub 11px. Content fills the card — tile, then label/
+  number/sub grouped low. No tiny icon floating in empty space.
+  Lesson: tile ≥42px, icon ≥22px, min-height with label group pushed down,
+  deeper pastel stops (dark ink still ≥4.5:1 — verify each stop).
+
+### Chart / content cards (radius ≈20px)
+- Fill slightly lighter than background, frosted grain, clay edge
+  (inset top highlight + inner bottom shade + soft drop shadow).
+- Bar chart bars fully rounded, glossy; donut thick with legend dots.
+- List rows: thumbnail, title, sub, circular teal action right.
+- Lesson: empty states must be solid clay inset panels — dashed placeholder
+  boxes break the clay language and look unfinished.
+
+### Bottom banner
+- Wide pill-ish card radius ≈22px, small mascot left, two lines, glossy teal
+  pill button right. One message only.
+
+### Type scale (relative to 736px)
+- Heading 27px (3.7%), hero headline 19px, card title 14px semibold,
+  KPI number 26px, label 13px, sub 11px, nav 13px.
+- At laptop 1280–1920 the panel is WIDER, so density stays compact:
+  base 13.5px, h1 21–22px, KPI number 23–26px. Bigger screen = more air and
+  wider cards, not bigger fonts.
+
+### Texture / shining recipe
+- Grain: fine noise over background, sidebar, hero, cards, KPIs.
+- Every card: inset 0 1px 0 rgba(255,255,255,.65) top highlight,
+  inset bottom shade, soft drop shadow = puffy clay edge.
+- Buttons/tiles: glossy gradient (light top → saturated bottom) + highlight.
+- Search/inputs: inset shadow (pressed in). Active nav: pale raised pill.
+
+## Live-screenshot defects (owner laptop) → fix map
+1. Stray "Search leads" orphan text top-left → remove visually-hidden label
+   element (it rendered), use aria-label on the input.
+2. Huge dead side gutters (centred 1410px shell) → full-width shell,
+   padding 18px, no max-width. Sidebar 232px flush in the grid.
+3. Sidebar empty void in middle → spaced nav rows (46px) + real Today
+   snapshot card (spend / good leads / bookings, live) + Add lead button
+   above the status card.
+4. Duplicated empty/status copy → status said ONCE (sidebar card); remove
+   KPI source line, hero status repeat, footer manual-entry repeat;
+   distinct empty-state texts per card.
+5. KPI empty space, tiny icons → tile 44px / icon 22px, min-height 138px,
+   label group anchored low.
+6. Dashed placeholder boxes → solid clay inset empty panels.
+7. Budget track looks like disabled input → 16px track, darker inset groove,
+   glossy fill, 0 / 70 / 90 / Cap tick labels under it.
+8. Header cluster cramped → search flexes (max 520px), date as clay pill,
+   profile separated, 18px gaps.
+9. Repeated status noise → see 4.
+10. Washed pastel, invisible grain → deeper pastel stops sampled above,
+    two-tone grain at visible alpha on every surface.
+
+## Adaptation rules (not a copy)
+- English, minimal, premium, no fake buttons/charts/trends; real data only;
+  data key adsos-v1; all views/functions kept. Phone = separate design.
+- Contrast: dark ink on pastel; pale text only on dark sidebar/hero.
+
+## Recheck (audit checked against itself)
+- Sidebar 135/736 = 18.3% ✓. At 1280, 232px = 18.1% ✓ (216px was 16.9% —
+  slightly narrow vs reference; corrected to 232px).
+- KPI number 26px at 736 wide; scaling by width to 1280 would give 45px —
+  WRONG for laptop (reference is a portrait panel). Compact 23–26px kept ✓.
+- Sampled KPI body colours are mid-tones; white text on them would fail
+  contrast — dark ink #16242f on the lightest stop verified in QA ✓.
+- Grain alpha: previous .05 white-only was invisible in screenshot;
+  raised + dark grain added; must still not hurt text contrast ✓.
+- Full-width shell vs reference outer margin 2.2%: 18px padding at 1280 =
+  1.4%, at 1920 = 0.9% — acceptable, panel fills screen like reference ✓.
 
 ## QA checklist (checker must verify each)
-1. Sidebar ≈17–18% at 1280, dark slate gradient + inner highlight + radius ≥24.
-2. Textured (noise) background, not flat colour.
-3. Cards have inset top highlight + soft shadow + radius 18–22.
-4. KPI pastel 4 colours + clay icon tiles.
-5. Active nav = pale pill, dark text.
-6. Search = inset pill. Buttons = glossy teal pills.
-7. Scale: h1 ≤22px, KPI number ≤24px, base ≤14px (not oversized at 100%).
-8. Hero dark textured card, compact height.
-9. Screenshot at 1280×800 compared side-by-side with this audit.
+1. Shell full-width: no max-width, no dead gutters at 1920.
+2. Sidebar 232px, dark slate gradient + grain + highlight, radius ≥24,
+   no void (snapshot + status cards present, live numbers).
+3. Visible two-tone grain on background/cards/KPIs.
+4. KPI: richer pastel, tile 44px, min-height, label group low.
+5. No dashed borders anywhere. No orphan "Search leads" label element.
+6. Status copy appears once (sidebar); hero/footer do not repeat it.
+7. Budget bar: 16px groove + tick labels, colours ok/alert/stop.
+8. Header: search flexes, date pill, profile separated.
+9. Buttons consistent height (42px, small 40px), glossy teal pills.
+10. Tests pass; data key unchanged; phone bottom-bar design intact.
