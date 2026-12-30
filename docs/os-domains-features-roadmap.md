@@ -116,7 +116,7 @@ Owner final (30 Dec 2026): Muse = ads, leads, reviews, competitor watch, spam fi
 | 49 | Observability / uptime | error log, health check, alert jab system band ho | Partial | `/health` + audit_log hai. Uptime alert, error notification Missing |
 | 50 | Training / SOP / proof track | operator SOP, roz 15-min / hafte 60–90-min routine, Skillshop/Blueprint cert, case-study portfolio | Partial | Weekly routine skill hai; cert/portfolio track roadmap mein hai, shuru nahi |
 
-**Count ka sach:** 50 domain mein Built ~11, Partial/Pattern ~30, Missing/Later/User ~9. Matlab OS ka naksha poora hai, lekin aadhe se zyada domain abhi kagaz/manual par hain. Ye kamzori chhupani nahi hai — yahi roadmap ka kaam hai.
+**Count ka sach (30 Dec 2026 update):** Phase-1 gaps build ho gaye — notifications queue, scheduler, backup/restore verify, staff/client roles, review draft flow, follow-up drafts, offline export, competitor seed (187), dashboard integrations UI + KPI/tab redesign. Detail: `docs/system-completion-checklist.md`. Tests 52 PASS. Live API ab bhi token/approval par atka hai. Matlab OS ka naksha poora hai, lekin aadhe se zyada domain abhi kagaz/manual par hain. Ye kamzori chhupani nahi hai — yahi roadmap ka kaam hai.
 
 ---
 

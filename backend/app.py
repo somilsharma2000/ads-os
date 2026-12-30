@@ -13,7 +13,8 @@ import json, os, re, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from backend import integrations
+from backend import integrations, ops
+from backend import scheduler
 from backend.db import DB
 from tools.lead_scorer import score_lead
 
@@ -60,7 +61,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code); self.send_header("Content-Type","text/plain")
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def auth(self):
-        return self.headers.get("X-AdsOS-Token") == self.token and bool(self.token)
+        return self.role() is not None
+    def role(self):
+        return ops.role_for_token(self.db, self.headers.get("X-AdsOS-Token"), self.token)
+    def need(self, perm):
+        if ops.allowed(self.role(), perm): return True
+        self.send_json(403, {"error": f"role {self.role()} ko {perm} permission nahi"})
+        return False
     def handle_req(self, method):
         try:
             if not rate_ok(self.client_address[0]): return self.send_json(429, {"error":"rate limit"})
@@ -88,20 +95,26 @@ class Handler(BaseHTTPRequestHandler):
                     "SELECT id,provider,event_type,external_id,signature_ok,status,created_at "
                     "FROM webhook_events ORDER BY id DESC LIMIT 200")})
             if path == "/leads" and method == "GET":
+                if not self.need("leads_read"): return
                 return self.send_json(200, {"leads": db.rows("SELECT * FROM leads ORDER BY id DESC LIMIT 200")})
             if path == "/leads" and method == "POST":
+                if not self.need("leads_write"): return
                 d = self.body_json(); errs = validate_lead(d)
                 if errs: return self.send_json(400, {"error": errs})
                 s = score_lead(d)
-                cur = db.q("INSERT INTO leads(name,phone,service_match,price_accepted,area_match,time_ready,notes,score,stage,reason) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    (d["name"], d["phone"], d.get("service_match"), d.get("price_accepted"), d.get("area_match"), d.get("time_ready"), d.get("notes",""), s["score"], s["stage"], s["reason"]))
+                ops.ensure_tables(db)
+                digits = re.sub(r"\D","",str(d["phone"]))[-10:]
+                dup = db.rows("SELECT id FROM leads WHERE substr(replace(phone,' ',''),-10)=?", (digits,))
+                cur = db.q("INSERT INTO leads(name,phone,service_match,price_accepted,area_match,time_ready,notes,score,stage,reason,source,gclid,consent,opt_in,assigned_to) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (d["name"], d["phone"], d.get("service_match"), d.get("price_accepted"), d.get("area_match"), d.get("time_ready"), d.get("notes",""), s["score"], s["stage"], s["reason"], d.get("source"), d.get("gclid"), int(bool(d.get("consent"))), int(bool(d.get("opt_in"))), d.get("assigned_to")))
                 db.log("api","lead.create",cur.lastrowid)
-                return self.send_json(201, {"id": cur.lastrowid, **s})
+                return self.send_json(201, {"id": cur.lastrowid, "duplicate_of": [r["id"] for r in dup], **s})
             m = re.match(r"^/leads/(\d+)$", path)
             if m and method == "PATCH":
                 d = self.body_json()
                 sets, args = [], []
-                for f in ("status","booked","amount"):
+                ops.ensure_tables(db)
+                for f in ("status","booked","amount","assigned_to","responded_at","opt_in","consent","gclid","source"):
                     if f in d: sets.append(f"{f}=?"); args.append(d[f])
                 if not sets: return self.send_json(400, {"error":"nothing to update"})
                 args.append(int(m.group(1))); db.q(f"UPDATE leads SET {','.join(sets)} WHERE id=?", args)
@@ -111,7 +124,8 @@ class Handler(BaseHTTPRequestHandler):
                 amt = float(d.get("amount", 0))
                 if amt < 0: return self.send_json(400, {"error":"amount must be >= 0"})
                 db.q("INSERT INTO spend(date,amount,channel) VALUES(?,?,?)",(d.get("date"), amt, d.get("channel","google")))
-                return self.send_json(201, budget_status(self.today_spend()))
+                spent = self.today_spend(); ops.budget_alert(db, spent, CAP)
+                return self.send_json(201, budget_status(spent))
             if path == "/budget" and method == "GET":
                 return self.send_json(200, budget_status(self.today_spend()))
             if path == "/approvals" and method == "GET":
@@ -137,6 +151,7 @@ class Handler(BaseHTTPRequestHandler):
                     (d["name"], d.get("price"), d.get("rating"), d.get("reviews"), d.get("offer","")))
                 return self.send_json(201, {"id": cur.lastrowid})
             if path == "/report" and method == "GET":
+                if not self.need("report"): return
                 leads = db.rows("SELECT * FROM leads"); spend = db.rows("SELECT COALESCE(SUM(amount),0) s FROM spend")[0]["s"]
                 booked = [l for l in leads if l["booked"]]; revenue = sum(l["amount"] or 0 for l in booked)
                 qualified = [l for l in leads if (l["score"] or 0) >= 45]
@@ -145,6 +160,61 @@ class Handler(BaseHTTPRequestHandler):
                     "cost_per_lead": round(spend/len(qualified),2) if qualified and spend else None,
                     "cost_per_booking": round(spend/len(booked),2) if booked and spend else None,
                     "saving_target_per_customer": 300})
+
+            if path == "/notifications" and method == "GET":
+                if not self.need("notifications"): return
+                ops.ensure_tables(db)
+                return self.send_json(200, {"notifications": db.rows("SELECT * FROM notifications ORDER BY id DESC LIMIT 200")})
+            m = re.match(r"^/notifications/(\d+)/ack$", path)
+            if m and method == "POST":
+                if not self.need("notifications"): return
+                ops.ensure_tables(db)
+                db.q("UPDATE notifications SET status='acked',acked_at=CURRENT_TIMESTAMP WHERE id=?", (int(m.group(1)),))
+                return self.send_json(200, {"ok": True})
+            if path == "/jobs" and method == "GET":
+                if not self.need("notifications"): return
+                scheduler.ensure_jobs(db)
+                return self.send_json(200, {"jobs": db.rows("SELECT * FROM jobs ORDER BY name")})
+            if path == "/jobs/run-due" and method == "POST":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
+                return self.send_json(200, {"ran": scheduler.run_due(db)})
+            if path == "/users" and method == "POST":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
+                d = self.body_json()
+                try: tok = ops.create_user(db, str(d.get("name","")).strip() or "user", d.get("role","staff"))
+                except ValueError as e: return self.send_json(400, {"error": str(e)})
+                return self.send_json(201, {"token_once": tok, "role": d.get("role","staff"),
+                    "note": "Token sirf ek baar dikhta hai. Surakshit jagah rakho, chat mein mat bhejo."})
+            if path == "/reviews" and method == "POST":
+                if not self.need("reviews"): return
+                d = self.body_json()
+                try: out = ops.create_review_request(db, int(d.get("lead_id",0)), str(d.get("review_link","")))
+                except (ValueError, TypeError) as e: return self.send_json(400, {"error": str(e)})
+                return self.send_json(201, out)
+            if path == "/reviews" and method == "GET":
+                if not self.need("reviews"): return
+                ops.ensure_tables(db)
+                return self.send_json(200, {"reviews": db.rows("SELECT * FROM review_requests ORDER BY id DESC LIMIT 200")})
+            if path == "/followups" and method == "POST":
+                if not self.need("followups"): return
+                d = self.body_json()
+                try: out = ops.schedule_followups(db, int(d.get("lead_id",0)))
+                except (ValueError, TypeError) as e: return self.send_json(400, {"error": str(e)})
+                return self.send_json(201, {"followups": out})
+            if path == "/followups/due" and method == "GET":
+                if not self.need("followups"): return
+                return self.send_json(200, {"due": ops.due_followups(db)})
+            if path == "/exports/offline-conversions" and method == "GET":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
+                text, skipped = ops.offline_conversion_csv(db)
+                return self.send_json(200, {"csv": text, "skipped_no_gclid_or_consent": skipped})
+            if path == "/data-quality" and method == "GET":
+                if not self.need("report"): return
+                return self.send_json(200, {**ops.data_quality(db),
+                    "response_time": ops.response_time_median(db)})
+            if path == "/backup" and method == "POST":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
+                return self.send_json(200, scheduler.run_job(db, "weekly_backup"))
             return self.send_json(404, {"error":"not found"})
         except (ValueError, json.JSONDecodeError) as e:
             return self.send_json(400, {"error": str(e)})
