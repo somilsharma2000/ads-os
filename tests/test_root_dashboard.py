@@ -182,3 +182,24 @@ class DeepVisualAudit31Dec(unittest.TestCase):
         import re
         css = re.search(r"<style>(.*?)</style>", HTML, re.S).group(1)
         self.assertEqual(css.count("{"), css.count("}"))
+
+
+class MonochromeGlassReference(unittest.TestCase):
+    def test_reference_tokens(self):
+        for needle in ("Reference visual language: monochrome glass",
+                       "backdrop-filter:blur(18px)", "border-radius:38px",
+                       'nav button[aria-selected="true"]{background:linear-gradient(180deg,#262626,#000)',
+                       ".topbar h1{font-size:36px", "repeating-radial-gradient",
+                       ".kpi .tile{width:44px;height:44px;border-radius:50%;background:#0a0a0a"):
+            self.assertIn(needle, HTML, needle)
+    def test_segmented_control_real(self):
+        for v in ("home", "leads", "reports"):
+            self.assertIn(f'data-seg="{v}"', HTML)
+            self.assertIn(f"onclick=\"goTab('{v}')\"", HTML)
+        self.assertIn("[data-seg]", HTML)
+    def test_sparkline_real_data(self):
+        self.assertIn('id="spark"', HTML)
+        self.assertIn("Leads in the last 7 days", HTML)
+        self.assertIn("conic-gradient(#111111", HTML)
+    def test_contrast_secondary_text(self):
+        self.assertIn("--mut:#4b4b4b", HTML)

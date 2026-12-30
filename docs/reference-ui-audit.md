@@ -152,3 +152,22 @@ texture/shine (two-tone grain, inset highlight, glossy pills), interaction state
 press scale, input focus ring), transitions (view/card/bar/donut), micro-interactions (bell, call circle,
 badge), loading/empty (honest empty states, no fake skeleton data), accessibility (labels, aria, 40px+ targets),
 responsive (laptop sidebar / phone bottom bar, art hidden small), performance (single file, no external requests).
+
+## New reference 31 Dec 2026 — monochrome glass (user: use this one)
+Image 736x552 downloaded/inspected/PIL-sampled: shell #d3d3d3 dominant,
+white #ffffff cards/sidebar, black #000000 anchors/active pill/circular
+icon buttons, greys #d8d8d8-#f4f4f4. Layout: frosted rounded shell,
+white sidebar card (~17% width) black active pill, large black heading,
+date line, segmented Day/Week/Month/Year, overlapping black circle +
+white pill search/bell, white cards radius ~24-28 soft shadow, black
+silk/liquid panels, pill rows, thin line sparkline, airy negative space.
+Adaptation: shell blur 18px radius 38, sidebar 212px white, h1 36px,
+segmented Overview/Leads/Reports (real view switch, aria-pressed synced),
+black-circle search icon overlapping white pill, black bell, hero/banner/
+status = black silk (layered radial + repeating-radial waves), KPI white
+cards black circular tiles, lead rows grey pills, donut monochrome
+#111/#8a8a8a/#d4d4d4, 7-day lead sparkline from real lead dates.
+Contrast fix vs reference: secondary #4b4b4b on white, focus 3px black,
+semantic red/amber/green kept only for status. Motion: 250ms cubic-bezier
+hover lift, view rise, button press; reduced-motion kills all.
+Phone separate: shell full-bleed, bottom bar white/black active.
