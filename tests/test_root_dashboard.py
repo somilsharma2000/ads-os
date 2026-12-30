@@ -107,7 +107,7 @@ class LaptopFirstPremium(unittest.TestCase):
             self.assertIn(f'data-view="{v}"', HTML)
             self.assertIn(f'id="view-{v}"', HTML)
         self.assertIn('class="side"', HTML)
-        self.assertIn("grid-template-columns:264px 1fr", HTML)
+        self.assertIn("grid-template-columns:216px 1fr", HTML)
 
     def test_topbar_search_and_hero(self):
         for kid in ("topsearch", "hero-num", "insight", "recent", "report-detail"):
@@ -115,7 +115,7 @@ class LaptopFirstPremium(unittest.TestCase):
 
     def test_phone_separate_design(self):
         self.assertIn("@media(max-width:900px)", HTML)
-        self.assertIn("position:fixed;left:0;right:0;bottom:0", HTML)
+        self.assertIn("position:fixed;left:10px;right:10px;bottom:10px", HTML)
 
     def test_no_fake_chart_or_trend(self):
         for gone in ("canvas", "chart.js", "▲", "▼", "+12%", "vs last"):
@@ -126,3 +126,11 @@ class SampleDataGuard(unittest.TestCase):
     def test_sample_never_relabelled_real(self):
         self.assertNotIn("S.sample=false", HTML)
         self.assertIn("Clear sample data first", HTML)
+
+class ReferenceClayAudit(unittest.TestCase):
+    def test_texture_shining_scale(self):
+        for needle in ["feTurbulence", "--clay:inset 0 1px 0", "grid-template-columns:216px 1fr",
+                       "font:13.5px", ".topbar h1{font-size:21px", ".kpi b{display:block;font-size:23px",
+                       'class="tile"', "border-radius:26px"]:
+            self.assertIn(needle, HTML, needle)
+        self.assertEqual(HTML.count('class="tile"'), 4)
