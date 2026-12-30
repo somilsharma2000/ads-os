@@ -1,0 +1,101 @@
+"""Root dashboard: English, minimal, premium, no fake buttons.
+
+The root page IS the dashboard (no marketing landing in front).
+Every button must call a real, defined function.
+"""
+import pathlib
+import re
+import shutil
+import subprocess
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+ADMIN = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
+
+
+class RootIsDashboard(unittest.TestCase):
+    def test_kpis_on_first_screen(self):
+        for kid in ("k-spend", "k-leads", "k-book", "k-cpb"):
+            self.assertIn(f'id="{kid}"', HTML)
+        self.assertEqual(HTML.count('class="kpi"'), 4)
+
+    def test_no_landing_blocking(self):
+        for gone in ("Dashboard kholo", 'class="features"', "Budget guard</b>"):
+            self.assertNotIn(gone, HTML)
+
+    def test_today_action_list(self):
+        self.assertIn('id="actions"', HTML)
+        self.assertIn("function renderActions", HTML)
+
+    def test_search_leads(self):
+        self.assertIn('id="leadsearch"', HTML)
+
+    def test_lead_one_tap_actions(self):
+        self.assertIn("tel:+91", HTML)
+        self.assertIn("https://wa.me/91", HTML)
+        self.assertIn("toggleBooked", HTML)
+
+    def test_budget_bar_colors(self):
+        for cls in ("okbar", "alert", "stop"):
+            self.assertIn(cls, HTML)
+
+    def test_english_only_visible_copy(self):
+        for word in ("karo", "kharch", "garam", "thandi", "baki hai",
+                     "ho gaya", "ho gayi", "purani date", "Faisla",
+                     "jaankari", "Aaj ka", "lead add"):
+            self.assertNotIn(word, HTML, word)
+
+    def test_no_fake_sample_entry(self):
+        self.assertNotIn("loadSample", HTML)
+
+    def test_no_external_requests_fast_load(self):
+        # No external scripts/styles/images/fonts: single file, instant load.
+        self.assertNotRegex(HTML, r'<script[^>]+src=')
+        self.assertNotRegex(HTML, r'<link[^>]+rel="stylesheet"')
+        self.assertNotRegex(HTML, r'<img[^>]+src="http')
+        self.assertLess(len(HTML.encode()), 150_000)
+
+    def test_data_key_unchanged(self):
+        self.assertIn('const KEY="adsos-v1"', HTML)
+
+
+class EveryButtonWorks(unittest.TestCase):
+    def test_all_onclick_handlers_defined(self):
+        handlers = set(re.findall(r'onclick="([A-Za-z]+)\(', HTML))
+        handlers.discard("document")
+        self.assertTrue(handlers)
+        for h in sorted(handlers):
+            self.assertRegex(HTML, rf"(?:async )?function {h}\(",
+                             f"button handler {h} not defined")
+
+    def test_action_list_buttons_defined(self):
+        for fn in ("goTab", "focusLeadForm", "resetToday"):
+            self.assertRegex(HTML, rf"function {fn}\(")
+
+    def test_no_dead_links(self):
+        for href in re.findall(r'href="([^"]+)"', HTML):
+            self.assertNotIn(href, ("#", "javascript:void(0)"))
+
+
+class AdminRedirect(unittest.TestCase):
+    def test_admin_redirects_to_root(self):
+        self.assertIn('location.replace("../")', ADMIN)
+        self.assertIn('<a href="../">', ADMIN)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class ButtonHarness(unittest.TestCase):
+    """Actually run the dashboard JS: add lead, search, booked, budget,
+    approvals, tools — every button must do real work."""
+
+    @unittest.skipUnless(shutil.which("node"), "node not available")
+    def test_dashboard_buttons_run(self):
+        r = subprocess.run(
+            ["node", str(ROOT / "tests" / "dashboard_harness.js")],
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 FAIL", r.stdout)

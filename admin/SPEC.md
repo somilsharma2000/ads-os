@@ -1,7 +1,7 @@
 # Admin Panel — Spec (Phase 1 static, Phase 2 live)
 
 ## Phase 1 (abhi, is repo mein)
-- `admin/index.html` static dashboard, `admin/data.json` sample/placeholder data.
+- Root `index.html` is the dashboard (English, minimal, no landing). `admin/index.html` redirects to root. `admin/data.json` is placeholder data.
 - Dikhata hai: lead list + score + stage, budget cap vs spend, report summary,
   approval queue pending count, competitor changes.
 - Koi secret nahi, koi live account connection nahi. Data haath se/tools se update.
@@ -19,6 +19,6 @@ Spend entry/API → budget guard alert → dashboard. Change propose → approva
 → owner haan → execute (Phase 2) → verify → log.
 
 ## v2 static app (30 Dec 2026)
-- `admin/index.html` ab full working static app hai: budget guard, lead scoring, report, approval queue, competitor watch, negative gate, kill check.
-- Data browser localStorage mein, khaali shuru, sample button labeled demo.
+- Root dashboard: 4 KPIs, Today action list, budget bar, lead scoring with Call/WhatsApp/Booked, search, approvals (record only), competitor watch, negative gate, kill check. Every button does real work; no sample/demo button.
+- Data in browser localStorage (`adsos-v1`), starts empty with a real Add lead empty state.
 - Rules Python tools se match: cap alert 70/90/STOP, score 0-100, kill 3x CPL + 30 click sample.

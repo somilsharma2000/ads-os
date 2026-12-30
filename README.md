@@ -49,12 +49,12 @@ python3 tools/budget_guard.py --keyword-spend 900 --qualified 0 --target-cpl 300
 python3 tools/competitor_watch.py sample-data/competitors-old.csv sample-data/competitors-new.csv
 python3 tools/negative_gate.py sample-data/negatives-sample.txt  # sample me 1 FAIL jaan-boojh kar hai, exit 1 aayega
 python3 tools/approval_queue.py --file /tmp/q.json propose "Pause keyword X" --reason "0 lead"
-python3 -m http.server --directory admin --bind 127.0.0.1 8000     # admin dashboard: localhost:8000
+python3 -m http.server --bind 127.0.0.1 8000     # dashboard: localhost:8000
 ```
 - `tools/` — lead scorer (0–100 + reason + spam filter), report generator,
   budget guard (cap/pacing/kill-rule), approval queue (dry-run default),
   competitor watch (snapshot diff, scraping nahi), negative keyword 4-gate.
-- `admin/` — static dashboard + spec. Sample data only.
+- `index.html` — dashboard (root page, English, no landing). `admin/` redirects to root; spec in `admin/SPEC.md`.
 - `sample-data/` — placeholder example, asli client data kabhi repo mein nahi.
 
 ## Honest status v2
