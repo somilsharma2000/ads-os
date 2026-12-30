@@ -107,6 +107,14 @@ transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;z-ind
 .toast.show{opacity:1;transform:none}
 @media(max-width:430px){header{align-items:flex-start}.today{font-size:12px}.card{padding:16px}main{padding-left:13px;padding-right:13px}header{padding-left:13px;padding-right:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wizard{border:1px solid var(--line);border-radius:var(--r-sm);margin:0 0 10px;background:var(--card2)}
+.wizard summary{cursor:pointer;padding:14px 15px;font-weight:750;min-height:48px;display:flex;align-items:center;gap:8px}
+.wizard .wbody{padding:0 15px 15px;color:var(--mut);font-size:14px}
+.wizard ol{margin:8px 0;padding-left:20px}.wizard li{margin:6px 0}
+.wizard code{color:var(--gold-2);overflow-wrap:anywhere}
+.syncbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:700}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}
 .approval-text{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 ::placeholder{color:#a99c83;opacity:1}
 input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--bad)}
@@ -225,14 +233,28 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 <div id="connlist"></div>
 <div class="grid" style="margin-top:14px">
 <div class="field"><label for="backendurl">Backend URL</label><input id="backendurl" type="url" placeholder="http://127.0.0.1:8787" autocomplete="off"></div>
-<div class="field"><label for="backendtoken">Owner token</label><input id="backendtoken" type="password" autocomplete="off"><p class="help">Token yahan save nahi hota.</p></div>
+<div class="field"><label for="backendtoken">Backend token (owner/staff)</label><input id="backendtoken" type="password" autocomplete="off"><p class="help">Token sirf is browser tab ke session mein rehta hai, band karte hi mit jata hai.</p></div>
 </div>
 <button type="button" class="ghost primary" onclick="checkConnections()">Status check karo</button>
+<div class="syncbar">
+<button type="button" id="syncbtn" onclick="syncLeads()">Lead sync karo</button>
+<button type="button" class="ghost" onclick="clearBackendToken()">Token clear karo</button>
+<span class="pill warn" id="syncpill" aria-live="polite">Sync nahi hua — data is phone/browser mein hai</span>
+</div>
 <p class="msg" id="connmsg" aria-live="polite"></p>
+<h3 style="margin:18px 0 10px">Connection kaise jodein — step by step</h3>
+<p class="hint">Har connection ke liye pehle approval/token chahiye. Bina verify hue "connected" kabhi nahi dikhega. Token chat mein kabhi mat bhejo.</p>
+<div id="wizard"></div>
 </div>
 <div class="card">
 <h2>Data</h2>
 <p class="hint">Sample sirf demo hai. Sample load karne se purana data badal jayega, isliye pehle poochha jayega.</p>
+<div class="btnrow">
+<button type="button" class="ghost" onclick="exportLeadsCsv()">Lead CSV download karo</button>
+<button type="button" class="ghost" onclick="document.getElementById('csvfile').click()">Lead CSV import karo</button>
+</div>
+<input id="csvfile" type="file" accept=".csv,text/csv" hidden aria-label="Lead CSV file chuno">
+<p class="msg" id="csvmsg" aria-live="polite"></p>
 <div class="btnrow">
 <button type="button" class="ghost" onclick="exportData()">Data download karo (backup)</button>
 <button type="button" class="ghost" onclick="loadSample()">Sample demo dekho</button>
@@ -252,7 +274,7 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 "use strict";
 const KEY="adsos-v1";
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function blank(){return{spend:0,cap:5000,spendDate:todayKey(),sample:false,leads:[],approvals:[],competitors:{},feed:[]}}
+function blank(){return{spend:0,cap:5000,spendDate:todayKey(),sample:false,leads:[],approvals:[],competitors:{},feed:[],deletedUids:[]}}
 function cleanLead(l){
  const num=v=>Number.isFinite(+v)?+v:0;
  const score=Math.max(0,Math.min(100,Math.round(num(l.score))));
@@ -260,7 +282,8 @@ function cleanLead(l){
  service:String(l.service||"unknown"),price:String(l.price||"unknown"),
  area:String(l.area||"unknown"),time:String(l.time||"unknown"),
  booked:Boolean(l.booked),money:Math.max(0,num(l.money)),notes:String(l.notes||""),
- at:typeof l.at==="string"?l.at:null,score,
+ at:typeof l.at==="string"?l.at:null,uid:typeof l.uid==="string"?l.uid:null,
+ synced:Boolean(l.synced),assigned:String(l.assigned||""),score,
  stage:score>=75?"hot":score>=45?"warm":"cold",reason:String(l.reason||"")};
 }
 function sane(s){
@@ -281,7 +304,8 @@ function sane(s){
   text:String(a.text||""),status:["PENDING","APPROVED","REJECTED"].includes(a.status)?a.status:"PENDING",
   at:typeof a.at==="string"?a.at:null,decided:typeof a.decided==="string"?a.decided:null})):[],
  competitors:comps,
- feed:Array.isArray(s.feed)?s.feed.filter(x=>typeof x==="string").slice(0,100):[]};
+ feed:Array.isArray(s.feed)?s.feed.filter(x=>typeof x==="string").slice(0,100):[],
+ deletedUids:Array.isArray(s.deletedUids)?s.deletedUids.filter(x=>typeof x==="string").slice(0,500):[]};
 }
 let S;try{const raw=localStorage.getItem(KEY);S=sane(raw?JSON.parse(raw):null)}
 catch(e){try{localStorage.setItem(KEY+"-corrupt-backup",localStorage.getItem(KEY)||"")}catch(_){}S=blank();
@@ -356,7 +380,7 @@ function addLead(){
   area:$("larea").value,time:$("ltime").value,booked,
   money:booked?Math.max(0,+$("lmoney").value||0):0,
   notes:$("lnotes").value.trim(),at:new Date().toISOString()};
- Object.assign(l,scoreLead(l));S.leads.unshift(l);S.sample=false;
+ Object.assign(l,scoreLead(l));l.uid=newUid();l.synced=false;S.leads.unshift(l);S.sample=false;
  save("Lead add ho gayi. Score "+l.score+" ("+({hot:"garam",warm:"beech wali",cold:"thandi"}[l.stage])+")");
  ["lname","lphone","lnotes"].forEach(id=>$(id).value="");
  ["lservice","lprice","larea","ltime"].forEach(id=>$(id).value="unknown");
@@ -365,6 +389,7 @@ function addLead(){
 function deleteLead(i){
  const l=S.leads[i];if(!l)return;
  if(confirm("Ye lead delete kar dein?\n"+(l.name||"")+" · score "+(l.score??"?"))){
+  if(l.uid&&l.synced)S.deletedUids.push(l.uid);
   S.leads.splice(i,1);save("Lead delete ho gayi.");$("leadlist").setAttribute("tabindex","-1");$("leadlist").focus();}
 }
 function addApproval(){const t=$("aprop").value.trim(),err=$("apperr");
@@ -448,7 +473,153 @@ function renderConnectors(list){
   return '<div class="conn"><b><span class="dot'+(ok?" ok":"")+'" aria-hidden="true"></span>'+esc(c[0])+"</b><span>"+esc(st)+"</span></div>";
  }).join("");
 }
+
+function newUid(){return "u"+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function backendBase(){
+ const raw=$("backendurl").value.trim();if(!raw)return null;
+ let u;try{u=new URL(raw)}catch(e){return null}
+ const local=["127.0.0.1","localhost","[::1]"].includes(u.hostname);
+ if(u.protocol!=="https:"&&!(local&&u.protocol==="http:"))return "insecure";
+ return u.origin+u.pathname.replace(/\/+$/,"");
+}
+function saveBackendPrefs(){
+ try{localStorage.setItem("adsos-backend-url",$("backendurl").value.trim());
+ const tok=$("backendtoken").value.trim();
+ if(tok)sessionStorage.setItem("adsos-backend-token",tok);}catch(_){}
+}
+function syncPill(){
+ const pending=S.leads.filter(l=>!l.synced).length;
+ const el=$("syncpill");if(!el)return;
+ el.textContent=pending?pending+" lead sync baki hai (offline safe hai)":"Sab lead sync hai";
+ el.className="pill "+(pending?"warn":"ok");
+}
+function clearBackendToken(){try{sessionStorage.removeItem("adsos-backend-token")}catch(_){}
+ $("backendtoken").value="";$("connmsg").textContent="Token clear ho gaya."}
+async function syncLeads(){
+ if(S.sample){$("connmsg").textContent="Sample data sync nahi hoga. Pehle sample clear karo.";return}
+ const msg=$("connmsg"),base=backendBase(),tok=$("backendtoken").value.trim()||sessionStorage.getItem("adsos-backend-token")||"";
+ if(base==="insecure"){msg.textContent="Token sirf HTTPS ya localhost par bhejo.";return}
+ if(!base||!tok){msg.textContent="Sync ke liye Backend URL aur token likho. Tab tak lead is browser mein safe hai — offline kaam chalega.";return}
+ saveBackendPrefs();
+ S.leads.forEach(l=>{if(!l.uid)l.uid=newUid()});
+ const payload={deleted_uids:S.deletedUids||[],leads:S.leads.filter(l=>!l.synced).map(l=>({client_uid:l.uid,name:l.name,phone:l.phone,
+  service_match:l.service,price_accepted:l.price,area_match:l.area,time_ready:l.time,
+  notes:l.notes,booked:l.booked,amount:l.money,source:"dashboard",assigned_to:l.assigned||null}))};
+ msg.textContent="Sync ho raha hai...";$("syncbtn").disabled=true;
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
+ try{
+  const r=await fetch(base+"/sync/leads",{method:"POST",signal:ctl.signal,
+   headers:{"Content-Type":"application/json","X-AdsOS-Token":tok},body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const data=await r.json();
+  const serverUids=new Set((data.leads||[]).map(x=>x.client_uid).filter(Boolean));
+  S.leads.forEach(l=>{if(serverUids.has(l.uid))l.synced=true});
+  S.deletedUids=[];
+  // Server ki nayi jaankari local par bhi aaye (booking/assignment)
+  (data.leads||[]).forEach(x=>{
+   const local=S.leads.find(l=>x.client_uid&&l.uid===x.client_uid);
+   if(local&&local.synced){local.booked=Boolean(x.booked);local.money=+x.amount||0;
+    local.assigned=x.assigned_to||local.assigned;local.notes=x.notes||local.notes;
+    local.score=x.score;local.reason=x.reason||local.reason;
+    local.stage=x.score>=75?"hot":x.score>=45?"warm":"cold"}
+  });
+  // Server par jo lead hai aur yahan nahi, wo yahan aa jaye (dusre phone/staff ki lead)
+  (data.leads||[]).forEach(x=>{
+   if(x.client_uid&&S.leads.some(l=>l.uid===x.client_uid))return;
+   S.leads.push(cleanLead({name:x.name,phone:x.phone,service:x.service_match,price:x.price_accepted,
+    area:x.area_match,time:x.time_ready,booked:Boolean(x.booked),money:x.amount,notes:x.notes,
+    at:x.created_at?x.created_at.replace(" ","T")+"Z":null,uid:x.client_uid||("srv"+x.id),
+    synced:true,assigned:x.assigned_to||"",score:x.score,reason:x.reason||""}));
+  });
+  save();syncPill();
+  msg.textContent="Sync ho gaya: "+data.pushed+" lead server par, "+(data.skipped||0)+" skip (galat data).";
+ }catch(e){
+  msg.textContent="Backend se jawab nahi aaya — lead is browser mein safe hai, baad mein dobara sync karo.";
+ }finally{clearTimeout(timer);$("syncbtn").disabled=false}
+}
+const WIZARD=[
+ ["Google Ads","Approval baki",[
+  "Google Cloud project banao, Google Ads API enable karo. Access ka exact rasta official docs se verify karo — token/access level badalta rehta hai.",
+  "OAuth consent + client ID/secret banao, owner account se consent do.",
+  "Server par env set karo: GOOGLE_ADS_DEVELOPER_TOKEN (agar official docs maange), GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET, GOOGLE_ADS_REFRESH_TOKEN, GOOGLE_ADS_CUSTOMER_ID.",
+  "Backend restart karke yahan Status check karo — verify hone par hi connected dikhega."]],
+ ["Meta Ads","Phase 2",[
+  "Meta app banao, Business portfolio mein ad account jodo.",
+  "App Review mein ads_read/ads_management permission lo.",
+  "System-user long-lived token banao. Env: META_APP_ID, META_APP_SECRET, META_ACCESS_TOKEN, META_AD_ACCOUNT_ID.",
+  "Lead webhook ke liye ADSOS_WEBHOOK_SECRET_META_ADS aur verify token set karo."]],
+ ["Google Business Profile","Verification + approval baki",[
+  "Pehle profile video verification owner karega (ye user ka kaam hai).",
+  "Profile verified 60+ din purana + website listed ho, tab GBP API Basic Access apply karo.",
+  "Env: GBP_CLIENT_ID, GBP_CLIENT_SECRET, GBP_REFRESH_TOKEN, GBP_LOCATION_ID.",
+  "Review reply hamesha draft rahega — owner haan ke baad hi post."]],
+ ["WhatsApp (official)","Opt-in + template baki",[
+  "Meta app + WhatsApp Business Account (WABA) banao, number register karo.",
+  "Display name approval + message template approval lo.",
+  "Env: WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN, WHATSAPP_WABA_ID, ADSOS_WEBHOOK_VERIFY_TOKEN.",
+  "Customer opt-in bina broadcast kabhi nahi. Unofficial WhatsApp tool kabhi nahi — number ban hoga."]],
+];
+function renderWizard(){
+ $("wizard").innerHTML=WIZARD.map(w=>
+  '<details class="wizard"><summary>'+esc(w[0])+' <span class="pill warn">'+esc(w[1])+'</span></summary>'+
+  '<div class="wbody"><ol>'+w[2].map(step=>"<li>"+esc(step)+"</li>").join("")+"</ol></div></details>").join("");
+}
+function csvCell(v){v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportLeadsCsv(){
+ const head=["name","phone","service_match","price_accepted","area_match","time_ready","booked","amount","notes","score","synced"];
+ const lines=[head.join(",")].concat(S.leads.map(l=>[l.name,l.phone,l.service,l.price,l.area,l.time,
+  l.booked?"yes":"no",l.money,l.notes,l.score,l.synced?"yes":"no"].map(csvCell).join(",")));
+ const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="ads-os-leads-"+todayKey()+".csv";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Lead CSV download ho gaya.");
+}
+function parseCsv(text){
+ const rows=[];let row=[],cell="",q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;
+  else if(c===","){row.push(cell);cell=""}
+  else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+  else if(c!=="\r")cell+=c}
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ return rows.filter(r=>r.some(c=>String(c).trim()!==""));
+}
+async function importLeadsCsv(file){
+ const msg=$("csvmsg");
+ if(!file)return;
+ if(file.size>1048576){msg.textContent="File 1 MB se badi hai. Chhoti CSV bhejo.";return}
+ const text=await file.text();
+ const rows=parseCsv(text.replace(/^\ufeff/,""));
+ if(rows.length<2){msg.textContent="CSV mein header ke baad lead wali line nahi mili.";return}
+ const head=rows[0].map(h=>h.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"));
+ const idx=n=>head.indexOf(n);
+ if(idx("name")<0&&idx("phone")<0){msg.textContent="CSV header mein name ya phone column chahiye.";return}
+ const get=(r,n)=>idx(n)>=0?String(r[idx(n)]||"").trim():"";
+ const choice=v=>{v=v.toLowerCase();return["yes","y","true","1","haan"].includes(v)?"yes":
+  ["no","n","false","0","nahi"].includes(v)?"no":"unknown"};
+ const existing=new Set(S.leads.map(l=>String(l.phone).replace(/\D/g,"").slice(-10)));
+ let added=0,skipped=0;const errs=[];
+ rows.slice(1).forEach((r,i)=>{
+  const name=get(r,"name"),phone=get(r,"phone").replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+  if(phone.length!==10||!"6789".includes(phone[0])){skipped++;errs.push("line "+(i+2)+": galat number");return}
+  if(existing.has(phone)){skipped++;errs.push("line "+(i+2)+": duplicate number");return}
+  const booked=choice(get(r,"booked"))==="yes";
+  const l={name:name||"(name nahi)",phone,service:choice(get(r,"service_match")||get(r,"service")),
+   price:choice(get(r,"price_accepted")||get(r,"price")),area:choice(get(r,"area_match")||get(r,"area")),
+   time:choice(get(r,"time_ready")||get(r,"time")),booked,
+   money:booked?Math.max(0,+get(r,"amount")||0):0,notes:get(r,"notes"),
+   at:new Date().toISOString(),uid:newUid(),synced:false,assigned:get(r,"assigned_to")};
+  Object.assign(l,scoreLead(l));S.leads.unshift(l);existing.add(phone);added++;
+ });
+ S.sample=false;save();syncPill();
+ msg.textContent="Import ho gaya: "+added+" lead aayi, "+skipped+" skip."+(errs.length?" "+errs.slice(0,5).join(" · "):"");
+}
+
 renderConnectors(CONNECTORS);
+renderWizard();
+try{$("backendurl").value=localStorage.getItem("adsos-backend-url")||""}catch(_){}
+syncPill();
 async function checkConnections(){
  const raw=$("backendurl").value.trim(),tok=$("backendtoken").value.trim(),msg=$("connmsg");
  if(!raw||!tok){msg.textContent="Backend URL aur token dono likho.";$("backendtoken").value="";return}
@@ -456,6 +627,7 @@ async function checkConnections(){
  const local=["127.0.0.1","localhost","[::1]"].includes(u.hostname);
  if(u.protocol!=="https:"&&!(local&&u.protocol==="http:")){
   msg.textContent="Token sirf HTTPS ya apne computer (localhost) par bhejo.";$("backendtoken").value="";return}
+ saveBackendPrefs();
  msg.textContent="Check ho raha hai...";
  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),8000);
  try{
@@ -523,10 +695,12 @@ function render(){
    '<button type="button" class="small ghost" onclick="decide('+i+',\'REJECTED\')">Reject karo</button>':"")+"</div></div>").join("")
   :'<p class="empty">Koi approval pending nahi hai.</p>';
  const compNames=Object.keys(S.competitors);
+ syncPill();
  $("compfeed").innerHTML=(compNames.length?'<p class="hint" style="margin-top:14px">'+compNames.length+" competitor track ho rahe hain: "+esc(compNames.slice(0,8).join(", "))+(compNames.length>8?"…":"")+"</p>":"")+
   (S.feed.length?'<ul class="feed">'+S.feed.slice(0,20).map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul>"
   :'<p class="empty" style="margin-top:14px">Abhi koi snapshot nahi hai.</p>');
 }
+$("csvfile").addEventListener("change",e=>{importLeadsCsv(e.target.files[0]);e.target.value=""});
 window.addEventListener("storage",e=>{
  if(e.key===KEY){try{S=sane(JSON.parse(e.newValue||"null"));render();
   toast("Dusre tab se data update ho gaya.");}catch(_){}}});

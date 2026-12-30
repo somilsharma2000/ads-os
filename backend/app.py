@@ -13,7 +13,7 @@ import json, os, re, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from backend import integrations, ops
+from backend import csv_io, integrations, ops, worker
 from backend import scheduler
 from backend.db import DB
 from tools.lead_scorer import score_lead
@@ -44,13 +44,27 @@ def validate_lead(d):
 class Handler(BaseHTTPRequestHandler):
     db = None; token = None
     def log_message(self, fmt, *args): sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
+    def cors(self):
+        # Dashboard (GitHub Pages) se backend call ke liye. Origin env se band
+        # kar sakte ho: ADSOS_CORS_ORIGIN=https://somilsharma2000.github.io
+        origin = os.environ.get("ADSOS_CORS_ORIGIN", "https://somilsharma2000.github.io")
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-AdsOS-Token")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
     def send_json(self, code, obj):
         body = json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type","application/json")
+        self.cors()
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
-    def body_json(self):
+    def send_csv(self, code, text, filename):
+        body = text.encode()
+        self.send_response(code); self.send_header("Content-Type","text/csv; charset=utf-8")
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.cors()
+        self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
+    def body_json(self, limit=65536):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 65536: raise ValueError("body too large")
+        if n > limit: raise ValueError("body too large")
         return json.loads(self.rfile.read(n) or b"{}")
     def body_raw(self, limit=integrations.MAX_WEBHOOK_BYTES):
         n = int(self.headers.get("Content-Length") or 0)
@@ -59,17 +73,23 @@ class Handler(BaseHTTPRequestHandler):
     def send_text(self, code, text):
         body = str(text).encode()
         self.send_response(code); self.send_header("Content-Type","text/plain")
+        self.cors()
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def auth(self):
         return self.role() is not None
+    def user(self):
+        return ops.user_for_token(self.db, self.headers.get("X-AdsOS-Token"), self.token)
     def role(self):
-        return ops.role_for_token(self.db, self.headers.get("X-AdsOS-Token"), self.token)
+        u = self.user()
+        return u["role"] if u else None
     def need(self, perm):
         if ops.allowed(self.role(), perm): return True
         self.send_json(403, {"error": f"role {self.role()} ko {perm} permission nahi"})
         return False
     def handle_req(self, method):
         try:
+            if method == "OPTIONS":
+                self.send_response(204); self.cors(); self.send_header("Content-Length","0"); self.end_headers(); return
             if not rate_ok(self.client_address[0]): return self.send_json(429, {"error":"rate limit"})
             path = self.path.split("?")[0].rstrip("/") or "/"
             if path == "/health": return self.send_json(200, {"ok": True, "service": "ads-os-backend"})
@@ -88,19 +108,30 @@ class Handler(BaseHTTPRequestHandler):
             if not self.auth(): return self.send_json(401, {"error":"unauthorized: X-AdsOS-Token required"})
             db = self.db
             if path == "/integrations" and method == "GET":
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
                 return self.send_json(200, {"connectors": integrations.registry(db)})
             if path == "/webhooks/events" and method == "GET":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
                 integrations.ensure_tables(db)
                 return self.send_json(200, {"events": db.rows(
                     "SELECT id,provider,event_type,external_id,signature_ok,status,created_at "
                     "FROM webhook_events ORDER BY id DESC LIMIT 200")})
             if path == "/leads" and method == "GET":
                 if not self.need("leads_read"): return
+                ops.ensure_tables(db)
+                if self.role() == "staff":  # staff sirf apni assigned lead dekhega
+                    return self.send_json(200, {"leads": db.rows(
+                        "SELECT * FROM leads WHERE assigned_to=? ORDER BY id DESC LIMIT 200",
+                        (self.user()["name"],))})
                 return self.send_json(200, {"leads": db.rows("SELECT * FROM leads ORDER BY id DESC LIMIT 200")})
             if path == "/leads" and method == "POST":
                 if not self.need("leads_write"): return
                 d = self.body_json(); errs = validate_lead(d)
                 if errs: return self.send_json(400, {"error": errs})
+                if self.role() == "staff":
+                    if d.get("assigned_to") and d["assigned_to"] != self.user()["name"]:
+                        return self.send_json(403, {"error":"staff dusre ko lead assign nahi kar sakta"})
+                    d["assigned_to"] = self.user()["name"]
                 s = score_lead(d)
                 ops.ensure_tables(db)
                 digits = re.sub(r"\D","",str(d["phone"]))[-10:]
@@ -111,15 +142,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(201, {"id": cur.lastrowid, "duplicate_of": [r["id"] for r in dup], **s})
             m = re.match(r"^/leads/(\d+)$", path)
             if m and method == "PATCH":
+                if not self.need("leads_write"): return
+                ops.ensure_tables(db)
+                if self.role() == "staff":
+                    own = db.rows("SELECT id FROM leads WHERE id=? AND assigned_to=?",
+                                  (int(m.group(1)), self.user()["name"]))
+                    if not own: return self.send_json(403, {"error":"ye lead tumhe assigned nahi hai"})
                 d = self.body_json()
+                if self.role() == "staff" and d.get("assigned_to") not in (None, self.user()["name"]):
+                    return self.send_json(403, {"error":"staff lead dusre ko nahi de sakta"})
                 sets, args = [], []
                 ops.ensure_tables(db)
                 for f in ("status","booked","amount","assigned_to","responded_at","opt_in","consent","gclid","source"):
                     if f in d: sets.append(f"{f}=?"); args.append(d[f])
                 if not sets: return self.send_json(400, {"error":"nothing to update"})
+                sets.append("updated_at=CURRENT_TIMESTAMP")
                 args.append(int(m.group(1))); db.q(f"UPDATE leads SET {','.join(sets)} WHERE id=?", args)
                 db.log("api","lead.update",m.group(1)); return self.send_json(200, {"ok": True})
             if path == "/spend" and method == "POST":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
                 d = self.body_json()
                 amt = float(d.get("amount", 0))
                 if amt < 0: return self.send_json(400, {"error":"amount must be >= 0"})
@@ -129,14 +170,17 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/budget" and method == "GET":
                 return self.send_json(200, budget_status(self.today_spend()))
             if path == "/approvals" and method == "GET":
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
                 return self.send_json(200, {"approvals": db.rows("SELECT * FROM approvals ORDER BY id DESC LIMIT 200")})
             if path == "/approvals" and method == "POST":
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
                 d = self.body_json()
                 if not str(d.get("title","")).strip(): return self.send_json(400, {"error":"title required"})
                 cur = db.q("INSERT INTO approvals(title,detail) VALUES(?,?)",(d["title"], d.get("detail","")))
                 return self.send_json(201, {"id": cur.lastrowid, "status": "pending"})
             m = re.match(r"^/approvals/(\d+)/decide$", path)
             if m and method == "POST":
+                if self.role() != "owner": return self.send_json(403, {"error":"approval faisla owner hi karega"})
                 d = self.body_json()
                 if d.get("decision") not in ("approved","rejected"): return self.send_json(400, {"error":"decision approved/rejected"})
                 db.q("UPDATE approvals SET status=?,decided_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'",(d["decision"], int(m.group(1))))
@@ -145,6 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/competitors" and method == "GET":
                 return self.send_json(200, {"competitors": db.rows("SELECT * FROM competitors ORDER BY id DESC LIMIT 200")})
             if path == "/competitors" and method == "POST":
+                if self.role() not in ("owner", "staff"): return self.send_json(403, {"error":"owner/staff only"})
                 d = self.body_json()
                 if not str(d.get("name","")).strip(): return self.send_json(400, {"error":"name required"})
                 cur = db.q("INSERT INTO competitors(name,price,rating,reviews,offer) VALUES(?,?,?,?,?)",
@@ -188,6 +233,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/reviews" and method == "POST":
                 if not self.need("reviews"): return
                 d = self.body_json()
+                if self.role() == "staff" and not db.rows(
+                        "SELECT id FROM leads WHERE id=? AND assigned_to=?",
+                        (int(d.get("lead_id",0) or 0), self.user()["name"])):
+                    return self.send_json(403, {"error":"ye lead tumhe assigned nahi hai"})
                 try: out = ops.create_review_request(db, int(d.get("lead_id",0)), str(d.get("review_link","")))
                 except (ValueError, TypeError) as e: return self.send_json(400, {"error": str(e)})
                 return self.send_json(201, out)
@@ -198,6 +247,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/followups" and method == "POST":
                 if not self.need("followups"): return
                 d = self.body_json()
+                if self.role() == "staff" and not db.rows(
+                        "SELECT id FROM leads WHERE id=? AND assigned_to=?",
+                        (int(d.get("lead_id",0) or 0), self.user()["name"])):
+                    return self.send_json(403, {"error":"ye lead tumhe assigned nahi hai"})
                 try: out = ops.schedule_followups(db, int(d.get("lead_id",0)))
                 except (ValueError, TypeError) as e: return self.send_json(400, {"error": str(e)})
                 return self.send_json(201, {"followups": out})
@@ -215,6 +268,102 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/backup" and method == "POST":
                 if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
                 return self.send_json(200, scheduler.run_job(db, "weekly_backup"))
+            if path == "/sync/leads" and method == "POST":
+                # Dashboard sync: client_uid upsert. Staff dusre ki lead chhu
+                # nahi sakta, assignment sync se kabhi nahi badalta, delete
+                # tombstone se hota hai. Server har lead ko stable uid deta hai.
+                if not self.need("leads_write"): return
+                ops.ensure_tables(db)
+                d = self.body_json(limit=1048576)
+                incoming = d.get("leads") or []
+                deletes = d.get("deleted_uids") or []
+                if not isinstance(incoming, list) or len(incoming) > 500:
+                    return self.send_json(400, {"error":"leads list chahiye, max 500"})
+                # purani server lead ko stable uid do (duplicate rok)
+                for r in db.rows("SELECT id FROM leads WHERE client_uid IS NULL"):
+                    db.q("UPDATE leads SET client_uid=? WHERE id=?", (f"srv{r['id']}", r["id"]))
+                pushed = skipped = deleted = 0
+                for uid in deletes[:500]:
+                    if self.role() == "staff":
+                        cur = db.q("DELETE FROM leads WHERE client_uid=? AND assigned_to=?",
+                                   (str(uid)[:80], self.user()["name"]))
+                    else:
+                        cur = db.q("DELETE FROM leads WHERE client_uid=?", (str(uid)[:80],))
+                    deleted += cur.rowcount
+                for item in incoming:
+                    try:
+                        if not isinstance(item, dict) or not item.get("client_uid"):
+                            skipped += 1; continue
+                        if not all(isinstance(item.get(k, ""), (str, int, float, bool, type(None)))
+                                   for k in ("name","phone","notes","source","assigned_to")):
+                            skipped += 1; continue
+                        if validate_lead(item):
+                            skipped += 1; continue
+                        amount = float(item.get("amount") or 0)
+                        import math as _math
+                        if not _math.isfinite(amount) or amount < 0:
+                            skipped += 1; continue
+                    except (TypeError, ValueError):
+                        skipped += 1; continue
+                    uid = str(item["client_uid"])[:80]
+                    exists = db.rows("SELECT id, assigned_to, source FROM leads WHERE client_uid=?", (uid,))
+                    if exists and self.role() == "staff" and exists[0]["assigned_to"] != self.user()["name"]:
+                        skipped += 1; continue  # dusre ki lead hijack nahi hogi
+                    sc = score_lead(item)
+                    # assignment/source sync se nahi badalta (purana hi rahega)
+                    assigned = exists[0]["assigned_to"] if exists else (
+                        self.user()["name"] if self.role() == "staff" else item.get("assigned_to"))
+                    source = exists[0]["source"] if exists and exists[0]["source"] else (item.get("source") or "dashboard")
+                    vals = (str(item["name"])[:200], str(item["phone"])[:20], item.get("service_match"),
+                            item.get("price_accepted"), item.get("area_match"), item.get("time_ready"),
+                            str(item.get("notes",""))[:2000], sc["score"], sc["stage"], sc["reason"],
+                            1 if item.get("booked") else 0, amount if item.get("booked") else 0,
+                            source, assigned)
+                    if exists:
+                        db.q("UPDATE leads SET name=?,phone=?,service_match=?,price_accepted=?,area_match=?,"
+                             "time_ready=?,notes=?,score=?,stage=?,reason=?,booked=?,amount=?,source=?,"
+                             "assigned_to=?,updated_at=CURRENT_TIMESTAMP WHERE client_uid=?", vals + (uid,))
+                    else:
+                        db.q("INSERT INTO leads(name,phone,service_match,price_accepted,area_match,time_ready,"
+                             "notes,score,stage,reason,booked,amount,source,assigned_to,client_uid,updated_at) "
+                             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)", vals + (uid,))
+                    pushed += 1
+                if self.role() == "staff":
+                    server = db.rows("SELECT * FROM leads WHERE assigned_to=? ORDER BY id DESC LIMIT 500",
+                                     (self.user()["name"],))
+                else:
+                    server = db.rows("SELECT * FROM leads ORDER BY id DESC LIMIT 500")
+                db.log("api", "sync.leads", f"pushed={pushed} skipped={skipped} deleted={deleted}")
+                return self.send_json(200, {"pushed": pushed, "skipped": skipped,
+                                            "deleted": deleted, "leads": server})
+            if path in ("/exports/leads.csv", "/exports/competitors.csv") and method == "GET":
+                if "leads" in path and self.role() != "owner":
+                    return self.send_json(403, {"error":"lead CSV export owner only"})
+                if "competitors" in path and self.role() not in ("owner", "staff"):
+                    return self.send_json(403, {"error":"owner/staff only"})
+                kind = "leads" if "leads" in path else "competitors"
+                return self.send_csv(200, csv_io.export_csv(db, kind), f"ads-os-{kind}.csv")
+            if path == "/imports/leads" and method == "POST":
+                if not self.need("leads_write"): return
+                raw = self.body_raw(limit=1048576)
+                try:
+                    text = raw.decode("utf-8-sig")
+                except UnicodeDecodeError:
+                    return self.send_json(400, {"error":"CSV UTF-8 mein bhejo"})
+                staff = self.role() == "staff"
+                return self.send_json(200, csv_io.import_leads_csv(
+                    db, text, default_assigned=self.user()["name"] if staff else None,
+                    force_assigned=self.user()["name"] if staff else None,
+                    trusted=self.role() == "owner"))
+            if path == "/queue/run" and method == "POST":
+                if self.role() != "owner": return self.send_json(403, {"error":"owner only"})
+                return self.send_json(200, worker.run_once(db))
+            if path == "/queue/status" and method == "GET":
+                if not self.need("notifications"): return
+                integrations.ensure_tables(db); ops.ensure_notifications_queue(db)
+                return self.send_json(200, {
+                    "webhook_queue": db.rows("SELECT status,COUNT(*) n FROM webhook_queue GROUP BY status"),
+                    "notifications": db.rows("SELECT status,COUNT(*) n FROM notifications GROUP BY status")})
             return self.send_json(404, {"error":"not found"})
         except (ValueError, json.JSONDecodeError) as e:
             return self.send_json(400, {"error": str(e)})
@@ -226,12 +375,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self): self.handle_req("GET")
     def do_POST(self): self.handle_req("POST")
     def do_PATCH(self): self.handle_req("PATCH")
+    def do_OPTIONS(self): self.handle_req("OPTIONS")
 
 def main():
     token = os.environ.get("ADSOS_TOKEN")
     if not token: print("ADSOS_TOKEN set karo pehle (secret, repo mein mat likho)"); return 2
     Handler.db = DB(); Handler.token = token
     port = int(os.environ.get("ADSOS_PORT", "8787"))
-    print(f"Ads OS backend http://127.0.0.1:{port}  cap=₹{CAP}/day")
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    host = os.environ.get("ADSOS_HOST", "127.0.0.1")
+    print(f"Ads OS backend http://{host}:{port}  cap=₹{CAP}/day")
+    print("Public internet par seedha mat kholo — HTTPS reverse proxy peeche rakho (docs/https-hosting.md)")
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
 if __name__ == "__main__": sys.exit(main())

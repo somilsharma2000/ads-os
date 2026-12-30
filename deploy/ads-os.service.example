@@ -1,0 +1,13 @@
+[Unit]
+Description=Ads OS backend
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/ads-os
+EnvironmentFile=/etc/ads-os/env
+ExecStart=/usr/bin/python3 -m backend.app
+Restart=on-failure
+User=adsos
+
+[Install]
+WantedBy=multi-user.target

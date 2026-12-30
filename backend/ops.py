@@ -4,7 +4,7 @@ Stdlib only. Nothing here sends a real message: notifications/follow-ups/reviews
 are queued drafts until an official channel (WhatsApp Cloud etc.) is connected
 with owner approval. No fake 'sent' status, ever.
 """
-import csv, hashlib, io, json, os, secrets, sqlite3
+import csv, hashlib, hmac, io, json, math, os, secrets, sqlite3
 from datetime import datetime, timedelta, timezone
 
 SCHEMA = """
@@ -28,7 +28,10 @@ CREATE TABLE IF NOT EXISTS followups(
  status TEXT DEFAULT 'draft', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 """
 LEAD_COLUMNS = {"assigned_to": "TEXT", "gclid": "TEXT", "consent": "INTEGER DEFAULT 0",
-                "source": "TEXT", "responded_at": "TEXT", "opt_in": "INTEGER DEFAULT 0"}
+                "source": "TEXT", "responded_at": "TEXT", "opt_in": "INTEGER DEFAULT 0",
+                "client_uid": "TEXT", "updated_at": "TEXT"}
+NOTIF_COLUMNS = {"attempts": "INTEGER DEFAULT 0", "next_retry_at": "INTEGER DEFAULT 0",
+                 "last_error": "TEXT", "sent_at": "TEXT"}
 ROLES = ("owner", "staff", "client")
 # role -> allowed (method-prefix groups). Owner: everything.
 ROLE_PERMS = {
@@ -42,6 +45,18 @@ def ensure_tables(db):
     for name, typ in LEAD_COLUMNS.items():
         if name not in cols:
             db.conn.execute(f"ALTER TABLE leads ADD COLUMN {name} {typ}")
+    db.conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_leads_client_uid "
+                    "ON leads(client_uid) WHERE client_uid IS NOT NULL")
+    db.conn.commit()
+    ensure_notifications_queue(db)
+
+def ensure_notifications_queue(db):
+    """Notification retry columns (worker ke liye). Purani DB par bhi chalega."""
+    db.conn.executescript(SCHEMA)
+    cols = {r[1] for r in db.conn.execute("PRAGMA table_info(notifications)")}
+    for name, typ in NOTIF_COLUMNS.items():
+        if name not in cols:
+            db.conn.execute(f"ALTER TABLE notifications ADD COLUMN {name} {typ}")
     db.conn.commit()
 
 # ---------- notifications (queued, never fake-sent) ----------
@@ -76,15 +91,21 @@ def create_user(db, name, role):
     db.log("owner", "user.create", f"{name} {role}")
     return token  # sirf ek baar dikhega, DB mein hash hai
 
-def role_for_token(db, token, owner_token=None):
-    if owner_token and token == owner_token:
-        return "owner"
+def user_for_token(db, token, owner_token=None):
+    """Token se {name, role}. Staff ka name hi assigned_to se milta hai —
+    staff sirf apni assigned lead dekhega/badlega."""
+    if owner_token and token and hmac.compare_digest(str(token), str(owner_token)):
+        return {"name": "owner", "role": "owner"}
     if not token:
         return None
     ensure_tables(db)
-    rows = db.rows("SELECT role FROM users WHERE token_hash=?",
+    rows = db.rows("SELECT name, role FROM users WHERE token_hash=?",
                    (hashlib.sha256(token.encode()).hexdigest(),))
-    return rows[0]["role"] if rows else None
+    return rows[0] if rows else None
+
+def role_for_token(db, token, owner_token=None):
+    u = user_for_token(db, token, owner_token)
+    return u["role"] if u else None
 
 def allowed(role, perm):
     return role == "owner" or perm in ROLE_PERMS.get(role, set())

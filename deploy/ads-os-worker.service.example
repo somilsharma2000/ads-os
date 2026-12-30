@@ -1,0 +1,13 @@
+[Unit]
+Description=Ads OS queue worker (webhook + notification retry)
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/ads-os
+EnvironmentFile=/etc/ads-os/env
+ExecStart=/usr/bin/python3 -m backend.worker --interval 30
+Restart=on-failure
+User=adsos
+
+[Install]
+WantedBy=multi-user.target

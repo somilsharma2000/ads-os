@@ -283,10 +283,10 @@ def handle_webhook(db, provider, raw_body, headers=None, env=None):
     cur = db.q("INSERT INTO webhook_events(provider,event_type,external_id,payload_json,payload_hash,signature_ok,status) "
                "VALUES(?,?,?,?,?,?,?)",
                (provider, event_type, external_id,
-                json.dumps(payload)[:10000], payload_hash, 1, "queued"))
+                json.dumps(payload), payload_hash, 1, "queued"))
     event_id = cur.lastrowid
     db.q("INSERT INTO webhook_queue(event_id,direction,payload_json,status,next_retry_at) VALUES(?,?,?,?,?)",
-         (event_id, "in", json.dumps(payload)[:10000], "pending", int(time.time())))
+         (event_id, "in", json.dumps(payload), "pending", int(time.time())))
     db.log("webhook", "webhook.received", f"{provider} {event_type} #{event_id}")
     return 202, {"ok": True, "queued": True, "event_id": event_id, "event_type": event_type}
 
@@ -331,6 +331,11 @@ def process_queue(db, handler, limit=10, now=None):
                    "ORDER BY id LIMIT ?", (now, limit))
     done = failed = dead = 0
     for job in jobs:
+        # Atomic claim: dusra worker wahi job nahi utha sakta.
+        cur = db.q("UPDATE webhook_queue SET status='processing' WHERE id=? AND status='pending'",
+                   (job["id"],))
+        if cur.rowcount == 0:
+            continue
         try:
             handler(job)
         except Exception as e:
@@ -342,7 +347,7 @@ def process_queue(db, handler, limit=10, now=None):
                     db.q("UPDATE webhook_events SET status='failed' WHERE id=?", (job["event_id"],))
                 dead += 1
             else:
-                db.q("UPDATE webhook_queue SET attempts=?,last_error=?,next_retry_at=? WHERE id=?",
+                db.q("UPDATE webhook_queue SET status='pending',attempts=?,last_error=?,next_retry_at=? WHERE id=?",
                      (attempts, str(e)[:500], now + backoff_seconds(attempts), job["id"]))
                 failed += 1
         else:

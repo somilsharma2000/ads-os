@@ -65,3 +65,17 @@ Check kiye gaye pattern sources (inspiration, code original):
 - `python3 -m unittest discover -s tests` → 52 tests PASS (41 purane + 11 naye ops).
 - Admin JS `node --check` pass. Real-phone screenshot 390px NOT VERIFIED — user phone par dekhega.
 - Builder ≠ approver: ye file-check hai, independent QA/launch certificate nahi.
+
+## Round 2 (30 Dec 2026) — sync, worker, staff filter, HTTPS, wizard, CSV
+| Gap | Ab status | Kahan | Test |
+|---|---|---|---|
+| Dashboard ↔ backend lead sync | Built | admin sync client (uid upsert, offline fallback, pending pill) + `POST /sync/leads` | test_sync_worker_csv |
+| Queue worker (webhook/notification retry) | Built | `backend/worker.py` inbound lead-create, outbound signed POST, notification retry/dead; `POST /queue/run`, `GET /queue/status` | test_sync_worker_csv |
+| Staff assigned-lead-only | Built | staff GET/PATCH/sync sirf apni assigned; dusre ko assign 403 | test_sync_worker_csv |
+| HTTPS hosting guide/config | Built (guide) | `docs/https-hosting.md` + `deploy/` Caddy/Nginx/systemd/env example | file check |
+| Connection setup wizard UI | Built | admin "Aur" tab step-by-step Google/Meta/GBP/WhatsApp, fake connected nahi | JS check |
+| Data import/export CSV | Built | dashboard CSV import/export + backend `POST /imports/leads`, `GET /exports/*.csv`, dedupe+error rows | test_sync_worker_csv |
+
+Ab bhi sach: live API token/approval baki; asal HTTPS server/domain owner dega;
+dashboard sync ke liye backend HTTPS par hona chahiye (mixed-content rule).
+Tests: 69 PASS (QA regression ke saath).
