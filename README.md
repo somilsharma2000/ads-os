@@ -59,6 +59,12 @@ python3 -m http.server --directory admin --bind 127.0.0.1 8000     # admin dashb
 
 ## Honest status v2
 - **Production-ready hai:** offline tools, tests, gates, report math, approval log.
-- **Abhi nahi:** live Google/Meta API connection (developer token + approval chahiye),
+- **Abhi nahi:** live Google/Meta API connection (API access approval chahiye, developer token sunset 9 Sep 2026),
   GBP review automation (verified profile + Basic Access), WhatsApp API inbox,
   live campaign. Paisa aur live change sirf owner ki haan se.
+
+## v3 — Integrations + Ads Manager research
+- [Integrations hub](docs/integrations.md)
+- [Google Ads Manager audit](docs/google-ads-manager-audit.md)
+- [Meta Ads Manager audit](docs/meta-ads-manager-audit.md)
+- [OS domains/features roadmap](docs/os-domains-features-roadmap.md)

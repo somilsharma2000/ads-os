@@ -2,7 +2,7 @@
 
 ## Sach pehle
 - Backend ab **chalta hai**: `backend/` package, SQLite data layer, REST API, token auth, tests.
-- Live Google/Meta/GBP/WhatsApp API abhi **nahi** juda — developer token + approval chahiye (Phase 2/3).
+- Live Google/Meta/GBP/WhatsApp API abhi **nahi** juda — API access approval chahiye, developer token sunset 9 Sep 2026 (Phase 2/3).
 - Chalao: `ADSOS_TOKEN=<secret> python3 -m backend.app` → http://127.0.0.1:8787
 - Token secret hai, repo mein kabhi mat likho. Bina token server start hi nahi hota.
 

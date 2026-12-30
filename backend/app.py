@@ -4,12 +4,16 @@ Run: ADSOS_TOKEN=change-me python3 -m backend.app  (port ADSOS_PORT, default 878
 Auth: header X-AdsOS-Token must match ADSOS_TOKEN. No token set = server refuses start.
 Endpoints: GET /health, GET/POST /leads, PATCH /leads/<id>, GET/POST /spend,
 GET /budget, GET/POST /approvals, POST /approvals/<id>/decide,
-GET/POST /competitors, GET /report
+GET/POST /competitors, GET /report, GET /integrations, GET /webhooks/events,
+POST /webhooks/<provider> (HMAC signature auth, token nahi),
+GET /webhooks/<provider> (Meta/WhatsApp hub verification)
 Money rules: cap default 5000/day, WATCH 70%, ALERT 90%, STOP >=100%.
 """
 import json, os, re, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from backend import integrations
 from backend.db import DB
 from tools.lead_scorer import score_lead
 
@@ -47,6 +51,14 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 65536: raise ValueError("body too large")
         return json.loads(self.rfile.read(n) or b"{}")
+    def body_raw(self, limit=integrations.MAX_WEBHOOK_BYTES):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > limit: raise ValueError("body too large")
+        return self.rfile.read(n)
+    def send_text(self, code, text):
+        body = str(text).encode()
+        self.send_response(code); self.send_header("Content-Type","text/plain")
+        self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def auth(self):
         return self.headers.get("X-AdsOS-Token") == self.token and bool(self.token)
     def handle_req(self, method):
@@ -54,8 +66,27 @@ class Handler(BaseHTTPRequestHandler):
             if not rate_ok(self.client_address[0]): return self.send_json(429, {"error":"rate limit"})
             path = self.path.split("?")[0].rstrip("/") or "/"
             if path == "/health": return self.send_json(200, {"ok": True, "service": "ads-os-backend"})
+            # Webhook: provider hamara token nahi bhej sakta, auth = HMAC signature.
+            # Secret env mein na ho to integrations.handle_webhook 503 dega, kuch accept nahi.
+            wm = re.match(r"^/webhooks/([a-z_]+)$", path)
+            if wm and wm.group(1) == "events": wm = None  # /webhooks/events owner API hai, provider nahi
+            if wm and method == "POST":
+                code, out = integrations.handle_webhook(self.db, wm.group(1), self.body_raw(), dict(self.headers))
+                return self.send_json(code, out)
+            if wm and method == "GET":  # Meta/WhatsApp hub verification challenge
+                params = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+                challenge = integrations.verify_challenge(params)
+                if challenge is None: return self.send_json(403, {"error":"verify token mismatch"})
+                return self.send_text(200, challenge)
             if not self.auth(): return self.send_json(401, {"error":"unauthorized: X-AdsOS-Token required"})
             db = self.db
+            if path == "/integrations" and method == "GET":
+                return self.send_json(200, {"connectors": integrations.registry(db)})
+            if path == "/webhooks/events" and method == "GET":
+                integrations.ensure_tables(db)
+                return self.send_json(200, {"events": db.rows(
+                    "SELECT id,provider,event_type,external_id,signature_ok,status,created_at "
+                    "FROM webhook_events ORDER BY id DESC LIMIT 200")})
             if path == "/leads" and method == "GET":
                 return self.send_json(200, {"leads": db.rows("SELECT * FROM leads ORDER BY id DESC LIMIT 200")})
             if path == "/leads" and method == "POST":
