@@ -1,117 +1,162 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ads OS admin dashboard: budget guard, lead scoring, report, approvals, competitor watch.">
 <title>Ads OS Admin — Pari Night Spa</title>
 <style>
-:root{--gold:#c9a227;--gold2:#e8c766;--bg:#0a0a0a;--card:#161616;--line:#2c2c2c;--txt:#f2ead8;--mut:#a89f8d;--ok:#7ee787;--warn:#e3b341;--bad:#f85149}
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--txt)}
-main{max-width:960px;margin:auto;padding:16px 14px 110px}
-h1{font-size:24px;margin:6px 0 2px;color:var(--gold2)}h2{font-size:17px;margin:0 0 10px;color:var(--gold2)}
-.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-.bar{height:16px;background:#2a2a2a;border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .3s}
+:root{--gold:#d4af37;--gold2:#f0d27a;--bg:#0a0a0a;--card:#171717;--line:#3a3a3a;--txt:#f7f0dd;--mut:#c9bfa8;--ok:#8ff09a;--warn:#f5c04e;--bad:#ff8a80;--focus:#ffd95e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;margin:0;background:var(--bg);color:var(--txt);-webkit-tap-highlight-color:transparent}
+main{max-width:960px;margin:auto;padding:20px 16px calc(120px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.2;margin:4px 0 4px;color:var(--gold2);letter-spacing:.2px}
+h2{font-size:19px;line-height:1.3;margin:0 0 12px;color:var(--gold2)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px;max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;scroll-margin-top:16px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--gold);color:#111;padding:12px 18px;font-weight:700;border-radius:0 0 10px 0;z-index:20}
+.skip:focus{left:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.bar{height:18px;background:#2a2a2a;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .35s ease}
 .bar i.alert{background:var(--warn)}.bar i.stop{background:var(--bad)}
-input,select,textarea{width:100%;padding:11px;margin:5px 0;background:#0f0f0f;border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:15px}
-label{font-size:12px;color:var(--mut)}
-button{background:var(--gold);color:#111;border:0;border-radius:9px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer;margin:6px 6px 0 0}
+.field{margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--txt);margin-bottom:6px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+input,select,textarea{width:100%;min-height:48px;padding:12px;margin:0;background:#0f0f0f;border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:16px;font-family:inherit}
+textarea{min-height:56px;resize:vertical}
+input[aria-invalid="true"]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin-top:6px;min-height:1.2em}
+button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 20px;min-height:48px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;margin:8px 8px 0 0;transition:transform .15s ease,background .15s ease}
+button:hover{background:var(--gold2)}
+button:active{transform:scale(.98)}
 button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
-button.small{padding:6px 10px;font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
-.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.stat div{background:#0f0f0f;border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{font-size:20px;display:block;color:var(--gold2)}.stat span{font-size:12px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+button.small{min-height:44px;padding:10px 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat div{background:#0f0f0f;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:84px}
+.stat b{font-size:22px;display:block;color:var(--gold2);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:600;padding:8px 0;color:var(--mut);font-size:14px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .hot{color:var(--ok);font-weight:700}.warm{color:var(--warn);font-weight:700}.cold{color:var(--bad);font-weight:700}
-.msg{white-space:pre-line;font-size:14px;margin-top:8px}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid var(--line);display:flex;overflow-x:auto;z-index:9}
-nav a{flex:1;text-align:center;padding:12px 4px;color:var(--mut);text-decoration:none;font-size:12px;white-space:nowrap}
-nav a:active{color:var(--gold2)}
-.empty{color:var(--mut);font-size:14px}
-</style></head><body><main>
+.msg{white-space:pre-line;font-size:15px;margin:10px 0 0;min-height:1.5em}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.empty{color:var(--mut);font-size:15px;border:1px dashed var(--line);border-radius:12px;padding:16px;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid var(--line);display:flex;overflow-x:auto;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1 0 auto;min-height:56px;display:flex;align-items:center;justify-content:center;padding:10px 12px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+nav a[aria-current="true"]{color:#111;background:var(--gold)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));background:#222;border:1px solid var(--gold);color:var(--txt);border-radius:12px;padding:14px 16px;font-size:15px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;z-index:10;max-width:560px;margin:auto;text-align:center}
+.toast.show{opacity:1;transform:none}
+ul.feed{margin:8px 0;padding-left:20px}ul.feed li{margin:6px 0}
+hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style></head><body>
+<a class="skip" href="#budget">Skip to Budget Guard</a>
+<main>
+<header>
 <h1>Ads OS Admin</h1>
-<div class="sub">Pari Night Spa · data isi phone/browser mein save hota hai (localStorage) · koi fake data nahi, khaali shuru</div>
+<p class="sub">Pari Night Spa. Data isi phone ya browser mein save hota hai. Koi fake data nahi hai, panel khaali shuru hota hai.</p>
+</header>
 
-<section class="card" id="budget"><h2>Budget Guard</h2>
-<div class="bar"><i id="budgetbar"></i></div><p class="msg" id="budgetmsg"></p>
+<section class="card" id="budget" aria-labelledby="budget-h"><h2 id="budget-h">Budget Guard</h2>
+<div class="bar" role="progressbar" id="budgetbar-wrap" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="budgetbar"></i></div>
+<p class="msg" id="budgetmsg" aria-live="polite"></p>
 <div class="grid">
-<div><label>Aaj ka spend ₹</label><input id="spend" type="number" min="0" inputmode="numeric" placeholder="0"></div>
-<div><label>Daily cap ₹</label><input id="cap" type="number" min="1" inputmode="numeric" value="5000"></div>
+<div class="field"><label for="spend">Aaj ka spend (₹)</label><input id="spend" type="number" min="0" step="1" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+<div class="field"><label for="cap">Daily cap (₹)</label><input id="cap" type="number" min="1" step="1" inputmode="numeric" value="5000" autocomplete="off"><p class="hint">Cap se zyada kharch nahi hona chahiye.</p></div>
 </div>
-<button onclick="saveBudget()">Save spend</button>
+<p class="err" id="budgeterr" role="alert"></p>
+<button type="button" onclick="saveBudget()">Save spend</button>
 </section>
 
-<section class="card" id="leads"><h2>Lead Scoring (4 sawal)</h2>
+<section class="card" id="leads" aria-labelledby="leads-h"><h2 id="leads-h">Lead Scoring — 4 sawal</h2>
 <div class="grid">
-<div><label>Name</label><input id="lname" placeholder="Customer name"></div>
-<div><label>Phone</label><input id="lphone" inputmode="tel" placeholder="10 digit"></div>
-<div><label>Service match?</label><select id="lservice"><option>unknown</option><option>yes</option><option>no</option></select></div>
-<div><label>Price accepted?</label><select id="lprice"><option>unknown</option><option>yes</option><option>no</option></select></div>
-<div><label>Area match?</label><select id="larea"><option>unknown</option><option>yes</option><option>no</option></select></div>
-<div><label>Time ready?</label><select id="ltime"><option>unknown</option><option>yes</option><option>no</option></select></div>
-<div><label>Booking hui?</label><select id="lbooked"><option>no</option><option>yes</option></select></div>
-<div><label>Paisa mila ₹</label><input id="lmoney" type="number" min="0" value="0"></div>
+<div class="field"><label for="lname">Customer name</label><input id="lname" type="text" placeholder="Name likho" autocomplete="off"></div>
+<div class="field"><label for="lphone">Phone number</label><input id="lphone" type="tel" inputmode="tel" placeholder="10 digit number" autocomplete="off"><p class="hint">Galat number par score kam hoga.</p></div>
+<div class="field"><label for="lservice">Service match hai?</label><select id="lservice"><option value="unknown">Pata nahi</option><option value="yes">Haan</option><option value="no">Nahi</option></select></div>
+<div class="field"><label for="lprice">Price manzoor hai?</label><select id="lprice"><option value="unknown">Pata nahi</option><option value="yes">Haan</option><option value="no">Nahi</option></select></div>
+<div class="field"><label for="larea">Area paas hai?</label><select id="larea"><option value="unknown">Pata nahi</option><option value="yes">Haan</option><option value="no">Nahi</option></select></div>
+<div class="field"><label for="ltime">Time par ready hai?</label><select id="ltime"><option value="unknown">Pata nahi</option><option value="yes">Haan</option><option value="no">Nahi</option></select></div>
+<div class="field"><label for="lbooked">Booking hui?</label><select id="lbooked"><option value="no">Nahi</option><option value="yes">Haan</option></select></div>
+<div class="field"><label for="lmoney">Paisa mila (₹)</label><input id="lmoney" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
 </div>
-<label>Notes</label><textarea id="lnotes" rows="2"></textarea>
-<button onclick="addLead()">Lead add + score</button>
-<div id="leadlist" style="margin-top:12px"></div>
+<div class="field"><label for="lnotes">Notes</label><textarea id="lnotes" rows="2" placeholder="Customer ne kya bola"></textarea></div>
+<button type="button" onclick="addLead()">Lead add karo aur score dekho</button>
+<div id="leadlist" aria-live="polite"></div>
 </section>
 
-<section class="card" id="report"><h2>Report</h2><div class="stat" id="reportstats"></div>
-<p class="msg" id="reportmsg"></p></section>
+<section class="card" id="report" aria-labelledby="report-h"><h2 id="report-h">Report</h2>
+<div class="stat" id="reportstats"></div>
+<p class="msg" id="reportmsg" aria-live="polite"></p></section>
 
-<section class="card" id="approvals"><h2>Approval Queue</h2>
-<label>Change propose karo (dry-run — owner haan bina live nahi)</label>
-<input id="aprop" placeholder="e.g. Negative keyword 'job' add">
-<button onclick="addApproval()">Propose</button>
-<div id="applist" style="margin-top:10px"></div>
+<section class="card" id="approvals" aria-labelledby="approvals-h"><h2 id="approvals-h">Approval Queue</h2>
+<div class="field"><label for="aprop">Change propose karo</label>
+<input id="aprop" type="text" placeholder="Example: negative keyword job add karo">
+<p class="hint">Owner ki haan bina koi change live nahi hoga.</p></div>
+<p class="err" id="apperr" role="alert"></p>
+<button type="button" onclick="addApproval()">Propose karo</button>
+<div id="applist" aria-live="polite"></div>
 </section>
 
-<section class="card" id="competitor"><h2>Competitor Watch</h2>
+<section class="card" id="competitor" aria-labelledby="competitor-h"><h2 id="competitor-h">Competitor Watch</h2>
 <div class="grid">
-<div><label>Competitor name</label><input id="cname"></div>
-<div><label>Price ₹</label><input id="cprice" type="number" min="0"></div>
-<div><label>Rating</label><input id="crating" type="number" step="0.1" min="0" max="5"></div>
-<div><label>Reviews</label><input id="creviews" type="number" min="0"></div>
+<div class="field"><label for="cname">Competitor name</label><input id="cname" type="text" autocomplete="off"></div>
+<div class="field"><label for="cprice">Price (₹)</label><input id="cprice" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="field"><label for="crating">Rating (0 se 5)</label><input id="crating" type="number" step="0.1" min="0" max="5" inputmode="decimal"></div>
+<div class="field"><label for="creviews">Reviews kitne</label><input id="creviews" type="number" min="0" step="1" inputmode="numeric"></div>
 </div>
-<button onclick="addCompetitor()">Snapshot save</button>
-<div id="compfeed" style="margin-top:10px"></div>
+<p class="err" id="comperr" role="alert"></p>
+<button type="button" onclick="addCompetitor()">Snapshot save karo</button>
+<div id="compfeed" aria-live="polite"></div>
 </section>
 
-<section class="card" id="tools"><h2>Tools</h2>
-<label>Negative keyword check (ek line = ek term)</label>
+<section class="card" id="tools" aria-labelledby="tools-h"><h2 id="tools-h">Tools</h2>
+<div class="field"><label for="negterms">Negative keyword check</label>
 <textarea id="negterms" rows="3" placeholder="job&#10;spa price"></textarea>
-<button onclick="checkNegatives()">4-Gate check</button>
-<p class="msg" id="negmsg"></p>
-<hr style="border-color:var(--line)">
+<p class="hint">Ek line mein ek term likho.</p></div>
+<button type="button" onclick="checkNegatives()">4-Gate check karo</button>
+<p class="msg" id="negmsg" aria-live="polite"></p>
+<hr class="sep">
 <div class="grid">
-<div><label>Keyword spend ₹</label><input id="kspend" type="number" min="0"></div>
-<div><label>Qualified leads</label><input id="kqual" type="number" min="0" value="0"></div>
-<div><label>Clicks</label><input id="kclicks" type="number" min="0" value="0"></div>
-<div><label>Target CPL ₹</label><input id="ktarget" type="number" min="1" value="300"></div>
+<div class="field"><label for="kspend">Keyword spend (₹)</label><input id="kspend" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="field"><label for="kqual">Qualified leads</label><input id="kqual" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
+<div class="field"><label for="kclicks">Clicks</label><input id="kclicks" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
+<div class="field"><label for="ktarget">Target cost per lead (₹)</label><input id="ktarget" type="number" min="1" step="1" inputmode="numeric" value="300"></div>
 </div>
-<button onclick="killCheck()">Kill check</button>
-<p class="msg" id="killmsg"></p>
+<button type="button" onclick="killCheck()">Kill check karo</button>
+<p class="msg" id="killmsg" aria-live="polite"></p>
 </section>
 
-<section class="card"><h2>Data</h2>
-<button class="ghost" onclick="loadSample()">Sample data load karo (demo)</button>
-<button class="ghost" onclick="clearAll()">Sab clear</button>
-<p class="empty">Sample sirf demo hai, asal data nahi. Asal lead aane par clear karke asal entry karo.</p>
+<section class="card" id="data" aria-labelledby="data-h"><h2 id="data-h">Data</h2>
+<button type="button" class="ghost" onclick="loadSample()">Sample data load karo (demo)</button>
+<button type="button" class="ghost" onclick="clearAll()">Sab data clear karo</button>
+<p class="hint">Sample sirf demo hai, asal data nahi. Asal lead aane par clear karke asal entry karo.</p>
 </section>
 </main>
-<nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<nav aria-label="Dashboard sections">
 <a href="#budget">Budget</a><a href="#leads">Leads</a><a href="#report">Report</a>
 <a href="#approvals">Approvals</a><a href="#competitor">Competitor</a><a href="#tools">Tools</a>
 </nav>
 <script>
 "use strict";
 const KEY="adsos-v1";
-let S=JSON.parse(localStorage.getItem(KEY)||"null")||{spend:0,cap:5000,leads:[],approvals:[],competitors:{},feed:[]};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+S=S||{spend:0,cap:5000,leads:[],approvals:[],competitors:{},feed:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
-function save(){localStorage.setItem(KEY,JSON.stringify(S));render();}
+let toastTimer;
+function toast(text){const t=$("toast");t.textContent=text;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+function save(msg){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Data save nahi hua. Browser storage full ho sakta hai.");return}
+  render();if(msg)toast(msg);}
 
 /* Budget guard — same rules as tools/budget_guard.py */
 function budgetAlerts(spend,cap){
@@ -125,7 +170,13 @@ function budgetAlerts(spend,cap){
   if(!out.length)out.push(["ok","OK: cap ke andar"]);
   return{pct,alerts:out};
 }
-function saveBudget(){S.spend=Math.max(0,+$("spend").value||0);S.cap=Math.max(1,+$("cap").value||5000);save();}
+function saveBudget(){
+  const spend=+$("spend").value,cap=+$("cap").value,err=$("budgeterr");
+  if($("spend").value===""||isNaN(spend)||spend<0){err.textContent="Spend sahi number mein likho, 0 ya zyada.";$("spend").setAttribute("aria-invalid","true");$("spend").focus();return}
+  if(isNaN(cap)||cap<1){err.textContent="Daily cap 1 ya zyada hona chahiye.";$("cap").setAttribute("aria-invalid","true");$("cap").focus();return}
+  err.textContent="";$("spend").removeAttribute("aria-invalid");$("cap").removeAttribute("aria-invalid");
+  S.spend=spend;S.cap=cap;save("Spend save ho gaya: "+inr(spend)+" / "+inr(cap));
+}
 
 /* Lead scoring — same rules as tools/lead_scorer.py */
 const POINTS={service:30,price:25,area:20,time:25};
@@ -150,31 +201,41 @@ function addLead(){
     service:$("lservice").value,price:$("lprice").value,area:$("larea").value,time:$("ltime").value,
     booked:$("lbooked").value==="yes",money:Math.max(0,+$("lmoney").value||0),
     notes:$("lnotes").value.trim(),at:new Date().toISOString()};
-  Object.assign(l,scoreLead(l));S.leads.unshift(l);save();
+  Object.assign(l,scoreLead(l));S.leads.unshift(l);
+  save("Lead add ho gayi. Score "+l.score+" — "+l.stage);
   ["lname","lphone","lnotes"].forEach(id=>$(id).value="");$("lmoney").value=0;$("lbooked").value="no";
+  $("lname").focus();
 }
 
 /* Approvals */
-function addApproval(){const t=$("aprop").value.trim();if(!t)return;
-  S.approvals.unshift({text:t,status:"PENDING",at:new Date().toISOString()});$("aprop").value="";save();}
-function decide(i,st){S.approvals[i].status=st;S.approvals[i].decided=new Date().toISOString();save();}
+function addApproval(){const t=$("aprop").value.trim(),err=$("apperr");
+  if(!t){err.textContent="Pehle change likho, phir propose karo.";$("aprop").focus();return}
+  err.textContent="";
+  S.approvals.unshift({text:t,status:"PENDING",at:new Date().toISOString()});$("aprop").value="";
+  save("Approval queue mein add ho gaya. Owner ki haan baaki hai.");}
+function decide(i,st){S.approvals[i].status=st;S.approvals[i].decided=new Date().toISOString();
+  save(st==="APPROVED"?"Approve ho gaya.":"Reject ho gaya.");}
 
 /* Competitor watch */
 function addCompetitor(){
-  const name=$("cname").value.trim();if(!name)return;
-  const snap={price:+$("cprice").value||null,rating:+$("crating").value||null,reviews:+$("creviews").value||null,at:new Date().toISOString()};
+  const name=$("cname").value.trim(),err=$("comperr");
+  if(!name){err.textContent="Competitor ka name likho.";$("cname").focus();return}
+  const rating=$("crating").value===""?null:+$("crating").value;
+  if(rating!==null&&(isNaN(rating)||rating<0||rating>5)){err.textContent="Rating 0 se 5 ke beech honi chahiye.";$("crating").focus();return}
+  err.textContent="";
+  const snap={price:+$("cprice").value||null,rating,reviews:+$("creviews").value||null,at:new Date().toISOString()};
   const old=S.competitors[name];
   if(!old)S.feed.unshift("NEW competitor: "+name+" price "+(snap.price?inr(snap.price):"?")+" rating "+(snap.rating??"?"));
   else for(const f of["price","rating","reviews"])
     if(old[f]!==snap[f])S.feed.unshift(name+": "+f+" "+(old[f]??"?")+" → "+(snap[f]??"?"));
-  S.competitors[name]=snap;save();
+  S.competitors[name]=snap;save("Competitor snapshot save ho gaya: "+name);
 }
 
 /* Negative gate — same rules as tools/negative_gate.py */
 const BUYER=new Set(["price","cost","near","book","booking","offer","best","massage","spa","jaipur","mansarovar","open","timing"]);
 function checkNegatives(){
   const lines=$("negterms").value.split("\n").map(s=>s.trim().toLowerCase()).filter(Boolean);
-  if(!lines.length){$("negmsg").textContent="Pehle term likho.";return;}
+  if(!lines.length){$("negmsg").textContent="Pehle ek term likho, phir check karo.";$("negterms").focus();return;}
   $("negmsg").innerHTML=lines.map(term=>{
     const hit=[...new Set(term.split(/\s+/))].filter(w=>BUYER.has(w));
     if(hit.length)return '<span class="bad">[FAIL] '+esc(term)+" — Gate1 buyer-intent word: "+esc(hit.join(", "))+"</span>";
@@ -204,45 +265,62 @@ function loadSample(){
   [{name:"Sample Hot",phone:"9876543210",service:"yes",price:"yes",area:"yes",time:"yes",booked:true,money:999,notes:"sample"},
    {name:"Sample Spam",phone:"123",service:"unknown",price:"unknown",area:"unknown",time:"unknown",booked:false,money:0,notes:"job vacancy sample"}]
   .forEach(l=>{Object.assign(l,scoreLead(l));l.at=new Date().toISOString();S.leads.push(l);});
-  save();
+  save("Sample demo data load ho gaya.");
 }
-function clearAll(){if(confirm("Sab data clear kar dein?")){S={spend:0,cap:5000,leads:[],approvals:[],competitors:{},feed:[]};save();}}
+function clearAll(){if(confirm("Sab data clear kar dein? Ye wapas nahi aayega.")){
+  S={spend:0,cap:5000,leads:[],approvals:[],competitors:{},feed:[]};save("Sab data clear ho gaya.");}}
 
 function render(){
-  $("spend").value=S.spend;$("cap").value=S.cap;
+  if(document.activeElement!==$("spend"))$("spend").value=S.spend;
+  if(document.activeElement!==$("cap"))$("cap").value=S.cap;
   const b=budgetAlerts(S.spend,S.cap);
   const bar=$("budgetbar");bar.style.width=Math.min(100,b.pct)+"%";
   bar.className=S.spend>S.cap?"stop":b.pct>=90?"alert":"";
+  $("budgetbar-wrap").setAttribute("aria-valuenow",String(Math.min(100,Math.round(b.pct))));
   $("budgetmsg").innerHTML=inr(S.spend)+" / "+inr(S.cap)+" cap ("+b.pct.toFixed(0)+"%)\n"+
     b.alerts.map(a=>'<span class="'+a[0]+'">'+esc(a[1])+"</span>").join("\n");
   /* leads */
   $("leadlist").innerHTML=S.leads.length?
-    "<table><tr><th>Name</th><th>Score</th><th>Stage</th><th>Booking</th></tr>"+
+    '<div class="tablewrap"><table><caption>'+S.leads.length+' lead, nayi sabse upar</caption>'+
+    '<tr><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Stage</th><th scope="col">Booking</th></tr>'+
     S.leads.map(l=>"<tr><td>"+esc(l.name)+"<br><small>"+esc(l.reason)+"</small></td><td>"+l.score+
       '</td><td class="'+l.stage.split("/")[0]+'">'+esc(l.stage)+"</td><td>"+
-      (l.booked?"Haan "+inr(l.money):"Nahi")+"</td></tr>").join("")+"</table>"
-    :'<p class="empty">Abhi koi lead nahi. Upar se pehli lead add karo.</p>';
+      (l.booked?"Haan "+inr(l.money):"Nahi")+"</td></tr>").join("")+"</table></div>"
+    :'<p class="empty">Abhi koi lead nahi hai. Upar form se pehli lead add karo.</p>';
   /* report */
   const qual=S.leads.filter(l=>l.score>=45).length,book=S.leads.filter(l=>l.booked),
         rev=book.reduce((a,l)=>a+(l.money||0),0);
   const cpl=qual&&S.spend?inr(Math.round(S.spend/qual)):"n/a";
   const cpb=book.length&&S.spend?inr(Math.round(S.spend/book.length)):"n/a";
   $("reportstats").innerHTML=
-    [["Leads",S.leads.length],["Qualified",qual],["Bookings",book.length],
-     ["Revenue",inr(rev)],["Cost/lead",cpl],["Cost/booking",cpb]]
+    [["Leads",S.leads.length],["Qualified leads",qual],["Bookings",book.length],
+     ["Revenue",inr(rev)],["Cost per lead",cpl],["Cost per booking",cpb]]
     .map(x=>"<div><b>"+esc(x[1])+"</b><span>"+x[0]+"</span></div>").join("");
   $("reportmsg").textContent=S.leads.length?
-    "Saving target: ₹300/customer. Asal saving booking aur margin se pakki hogi — margin abhi NOT VERIFIED hai."
-    :"Report lead aane par banege.";
+    "Saving target: ₹300 per customer. Asal saving booking aur margin se pakki hogi. Margin abhi NOT VERIFIED hai."
+    :"Lead aane par report yahan banege.";
   /* approvals */
   $("applist").innerHTML=S.approvals.length?S.approvals.map((a,i)=>
     "<p>"+esc(a.text)+' — <b>'+esc(a.status)+"</b>"+
-    (a.status==="PENDING"?' <button class="small" onclick="decide('+i+',\'APPROVED\')">Approve</button>'+
-      '<button class="small ghost" onclick="decide('+i+',\'REJECTED\')">Reject</button>':"")+"</p>").join("")
-    :'<p class="empty">Koi approval pending nahi.</p>';
+    (a.status==="PENDING"?' <button type="button" class="small" onclick="decide('+i+',\'APPROVED\')">Approve karo</button>'+
+      '<button type="button" class="small ghost" onclick="decide('+i+',\'REJECTED\')">Reject karo</button>':"")+"</p>").join("")
+    :'<p class="empty">Koi approval pending nahi hai.</p>';
   /* competitor feed */
-  $("compfeed").innerHTML=S.feed.length?"<ul>"+S.feed.slice(0,20).map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul>"
-    :'<p class="empty">Abhi koi competitor snapshot nahi.</p>';
+  $("compfeed").innerHTML=S.feed.length?'<ul class="feed">'+S.feed.slice(0,20).map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul>"
+    :'<p class="empty">Abhi koi competitor snapshot nahi hai. Upar se pehla snapshot save karo.</p>';
+}
+
+/* Active section highlight in bottom nav */
+const navLinks=[...document.querySelectorAll("nav a")];
+const byId={};navLinks.forEach(a=>byId[a.getAttribute("href").slice(1)]=a);
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){
+      navLinks.forEach(a=>a.removeAttribute("aria-current"));
+      const a=byId[e.target.id];if(a)a.setAttribute("aria-current","true");
+    }});
+  },{rootMargin:"-40% 0px -55% 0px"});
+  ["budget","leads","report","approvals","competitor","tools"].forEach(id=>{const el=$(id);if(el)io.observe(el);});
 }
 render();
 </script></body></html>
