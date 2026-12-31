@@ -27,8 +27,8 @@ vm.runInContext(js+`
 ;globalThis.__t={get S(){return S},addLead,toggleBooked,saveBudget,render,leadPhone,addApproval,decide,checkNegatives,killCheck,addCompetitor};`,ctx);
 const t=ctx.__t,$=get;let pass=0,fail=0;
 const ok=(name,cond)=>{cond?pass++:fail++;console.log((cond?"PASS":"FAIL")+" "+name)};
-ok("empty state Add lead button",$("leadlist").innerHTML.includes("Add lead"));
-ok("action list has Add lead",$("actions").innerHTML.includes("No leads today"));
+ok("empty state has no duplicate Add lead button",!$("leadlist").innerHTML.includes("Add lead"));
+ok("action list opens leads",$("actions").innerHTML.includes("No leads today")&&$("actions").innerHTML.includes("Open leads"));
 $("lname").value="Test Customer";$("lphone").value="09876543210";
 ["lservice","lprice","larea","ltime"].forEach(id=>$(id).value="yes");
 t.addLead();

@@ -443,7 +443,7 @@ button:hover{transform:none}
  nav button{font-size:12px;min-height:56px}}
 
 /* QA P1 fixes */
-.side-add{margin-top:auto}
+.side-status{margin-top:auto}
 .section-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:900px){
  .shell{margin:0;border-radius:0;padding:12px}
@@ -475,7 +475,6 @@ button:hover{transform:none}
 <button type="button" role="tab" id="tab-more" data-view="more" aria-selected="false" aria-controls="view-more" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 1 0 5 5L9 22l-5-5L14 7z"/></svg>Tools</button>
 <button type="button" role="tab" id="tab-integrations" data-view="integrations" aria-selected="false" aria-controls="view-integrations" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 10.5L15.5 7.5M8.5 13.5l7 3"/></svg>Integrations</button>
 </nav>
-<button type="button" class="side-add" onclick="focusLeadForm()">Add lead</button>
 <div class="side-status"><b><span class="dot" aria-hidden="true"></span>Manual mode</b>
 <p>Live Ads not connected. Numbers here are entered by you.</p></div>
 </aside>
@@ -489,7 +488,7 @@ button:hover{transform:none}
 <section class="view active" id="view-home" role="tabpanel" tabindex="0" aria-labelledby="tab-home">
 <div class="hero">
 <div><h2 id="hero-title">Today at a glance</h2>
-<p id="hero-text">0 good leads today. 0 bookings, ₹0 received.</p><button type="button" class="hero-btn" onclick="focusLeadForm()">Add lead</button></div>
+<p id="hero-text">0 good leads today. 0 bookings, ₹0 received.</p></div>
 <div class="hero-num"><b id="hero-num">₹0</b><span id="hero-num-label">spend today</span><span class="spark" id="spark" role="img" aria-label="Leads in the last 7 days"></span></div>
 </div>
 <div class="kpis" role="region" aria-label="Today's key numbers">
@@ -516,7 +515,7 @@ button:hover{transform:none}
 <h2>Budget</h2>
 <p class="hint">Alert at 90% of cap. Stop at cap.</p>
 <div class="bar" id="budgetbar-wrap" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="budgetbar"></i></div>
-<div class="bar-ticks" aria-hidden="true"><span>0</span><span style="left:70%">70% watch</span><span style="left:90%">90% alert</span><span>Cap</span></div>
+<div class="bar-ticks" aria-hidden="true"><span>0</span><span style="left:70%">70%</span><span style="left:90%">90%</span><span>Cap</span></div>
 <p class="msg" id="budgetmsg"></p>
 <details class="editbox" id="budget-edit"><summary>Edit spend</summary><form onsubmit="event.preventDefault();saveBudget()">
 <div class="grid" style="margin-top:14px">
@@ -1055,7 +1054,7 @@ function renderActions(todayLeads,stale){
  if(hot)items.push([hot+" hot lead"+(hot>1?"s":"")+" not booked","View","goTab('leads')"]);
  if(stale)items.push(["Spend is from an old date","Reset","resetToday()"]);
  else if(S.cap&&S.spend/S.cap>=0.9)items.push([S.spend>S.cap?"Budget over cap":"Budget near cap","Edit","document.getElementById('budget-edit').open=true;document.getElementById('spend').focus()"]);
- if(!todayLeads.length)items.push(["No leads today","Add lead","focusLeadForm()"]);
+ if(!todayLeads.length)items.push(["No leads today","Open leads","goTab('leads')"]);
  $("actions").innerHTML=items.length?items.slice(0,4).map(a=>
   '<div class="action"><span>'+esc(a[0])+'</span><button type="button" class="small" onclick="'+a[2]+'">'+esc(a[1])+"</button></div>").join("")
   :'<p class="empty">All clear today.</p>';
@@ -1107,7 +1106,7 @@ function render(){
    "</div></div>"+
    '<button type="button" class="icon-btn" aria-label="Delete lead: '+esc(l.name)+'" onclick="deleteLead('+i+')">×</button></div>';
  }).join(""):(S.leads.length?'<p class="empty">No lead matches your search.</p>'
-  :'<div class="empty"><p>No leads yet.</p><button type="button" class="primary" onclick="focusLeadForm()">Add lead</button></div>');
+  :'<p class="empty">No leads yet.</p>');
  const pending=S.approvals.filter(a=>a.status==="PENDING").length;
  const badge=$("approval-badge");badge.textContent=pending;badge.classList.toggle("show",pending>0);const bb=$("bell-badge");if(bb){bb.textContent=pending;bb.classList.toggle("show",pending>0);bb.setAttribute("aria-hidden","true");const bellEl=$("bell");if(bellEl)bellEl.setAttribute("aria-label","Pending approvals, "+pending+" pending");}
  badge.setAttribute("aria-hidden","true");
@@ -1148,7 +1147,7 @@ function render(){
    '<div class="who"><b>'+esc(l.name)+"</b><small>"+esc(l.phone||"no number")+" · "+esc(whenText(l.at))+" · score "+esc(l.score??0)+" "+st+
    (l.booked?" · booked "+inr(l.money):"")+"</small></div>"+
    (tel.length>=10?'<a class="callbtn" href="tel:+91'+tel.slice(-10)+'" aria-label="Call '+esc(l.name)+'">☎</a>':"")+"</div>"}).join("")
-  :'<div class="empty"><p>No leads yet.</p><button type="button" class="primary" onclick="focusLeadForm()">Add lead</button></div>';
+  :'<p class="empty">No leads yet.</p>';
  $("report-detail").innerHTML=
   '<div class="action"><span>Spend today</span><b>'+inr(S.spend)+(stale?" (old date)":"")+"</b></div>"+
   '<div class="action"><span>Good leads</span><b>'+qual+"</b></div>"+

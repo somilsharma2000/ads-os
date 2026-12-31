@@ -150,7 +150,9 @@ class ScreenshotDefectFixes(unittest.TestCase):
     def test_sidebar_no_duplicate_snapshot(self):
         for kid in ("side-spend", "side-leads", "side-book"):
             self.assertNotIn(f'id="{kid}"', HTML)
-        self.assertIn('class="side-add"', HTML)
+        # Owner 31 Dec: exactly one Add lead button in the whole app (the form submit)
+        self.assertEqual(HTML.count("Add lead"), 1)
+        self.assertIn('<button type="submit" class="primary">Add lead</button>', HTML)
 
     def test_status_copy_once(self):
         self.assertEqual(HTML.count("Live Ads not connected"), 1)
